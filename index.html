@@ -1,0 +1,2113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GoTravel | 28 States & 8 UTs</title>
+    
+    <style>
+        :root {
+            --primary: #2c3e50;
+            --accent: #e67e22;
+            --bg: #f4f7f6;
+            --white: #ffffff;
+            --success: #27ae60;
+        }
+
+        body {
+            font-family: 'Segoe UI', Roboto, sans-serif;
+            margin: 0;
+            background-color: var(--bg);
+            color: #333;
+        }
+
+        /* --- AUTH SCREEN --- */
+        #auth-screen {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: linear-gradient(rgba(0,0,0,0.8), rgba(0,0,0,0.8)), url('https://images.unsplash.com/photo-1524492718561-e28a7e468be4?w=1600');
+            background-size: cover;
+            z-index: 5000;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .login-box {
+            background: white;
+            padding: 40px;
+            border-radius: 15px;
+            width: 350px;
+            text-align: center;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.3);
+        }
+
+        .login-box h2 { color: var(--primary); margin-bottom: 20px; }
+        .login-box input {
+            width: 100%;
+            padding: 12px;
+            margin-bottom: 15px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            box-sizing: border-box;
+        }
+
+        .btn-login {
+            background: var(--accent);
+            color: white;
+            border: none;
+            padding: 12px;
+            width: 100%;
+            border-radius: 8px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        /* --- Navigation & Search --- */
+        .navbar {
+            padding: 1rem 5%;
+            background: var(--primary);
+            color: white;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .navbar > div { display: flex; align-items: center; gap: 10px; }
+        .navbar > div:first-child { flex: 1; }
+        .nav-tabs { display: flex !important; gap: 10px !important; align-items: center !important; flex-wrap: wrap; }
+
+        .search-container { flex-grow: 0.5; margin: 0 20px; min-width: 300px; }
+        #stateSearch {
+            width: 100%;
+            padding: 10px 15px;
+            border-radius: 20px;
+            border: none;
+            outline: none;
+            box-sizing: border-box;
+        }
+
+        .user-profile { font-size: 0.9rem; font-weight: bold; }
+
+        .status-confirmed { color: #27ae60; font-weight: bold; }
+        .status-pending { color: #e67e22; font-weight: bold; }
+        .status-rejected { color: #c0392b; font-weight: bold; }
+        .status-refunded { color: #2980b9; font-weight: bold; }
+        .status-cancelled { color: #7f8c8d; font-weight: bold; }
+
+        body.dark {
+            background-color: #1f262f;
+            color: #e3e8ef;
+        }
+
+        body.dark .navbar {
+            background: #2b3a46;
+        }
+
+        body.dark .card {
+            background: #20303f;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.25);
+            color: #e3e8ef;
+        }
+
+        body.dark .filter-container,
+        body.dark .control-row,
+        body.dark .package-container,
+        body.dark .modal-content {
+            background: #22303f;
+            color: #e3e8ef;
+        }
+
+        body.dark .btn-login,
+        body.dark .btn-book,
+        body.dark .btn-close {
+            background: #3fb0a9;
+            color: #fff;
+        }
+
+        /* --- Filters --- */
+        .filter-container {
+            padding: 15px 5%;
+            background: white;
+            display: flex;
+            gap: 10px;
+            overflow-x: auto;
+            border-bottom: 1px solid #ddd;
+        }
+
+        .filter-btn {
+            padding: 8px 20px;
+            border: 1px solid var(--accent);
+            background: white;
+            color: var(--accent);
+            border-radius: 20px;
+            cursor: pointer;
+            white-space: nowrap;
+            font-weight: bold;
+        }
+
+        .control-row {
+            padding: 15px 5%;
+            background: #fff;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 12px;
+            border-bottom: 1px solid #ddd;
+            justify-content: flex-start;
+        }
+
+        .control-row label {
+            white-space: nowrap;
+            margin-right: 5px;
+        }
+
+        .control-row select,
+        .control-row button,
+        .control-row input[type="number"],
+        .control-row input[type="range"] {
+            padding: 8px 12px;
+            border-radius: 8px;
+            border: 1px solid #ccc;
+            background: white;
+            cursor: pointer;
+            min-width: 100px;
+        }
+
+        .control-row span {
+            white-space: nowrap;
+            padding: 0 10px;
+        }
+
+        .cart-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 10px;
+            border-bottom: 1px solid #ddd;
+        }
+
+        .cart-empty {
+            padding: 20px;
+            text-align: center;
+            color: #666;
+        }
+
+        .filter-btn.active { background: var(--accent); color: white; }
+
+        /* --- Grid --- */
+        .container { padding: 2rem 5%; }
+        .state-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 25px;
+        }
+
+        .card {
+            background: var(--white);
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+            transition: 0.3s;
+            cursor: pointer;
+        }
+        .card:hover { transform: translateY(-5px); box-shadow: 0 10px 25px rgba(0,0,0,0.1); }
+        .card-img { height: 180px; object-fit: cover; width: 100%; }
+        .card-body { padding: 20px; }
+
+        /* --- Modal --- */
+        #modal-overlay {
+            display: none;
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.85);
+            z-index: 2000;
+            justify-content: center;
+            align-items: center;
+            backdrop-filter: blur(5px);
+        }
+
+        .modal-content {
+            background: white;
+            width: 90%;
+            max-width: 850px;
+            max-height: 90vh;
+            border-radius: 20px;
+            overflow-y: auto;
+            position: relative;
+        }
+
+        .modal-banner { width: 100%; height: 300px; object-fit: cover; }
+        .modal-body { padding: 30px; }
+
+        .info-box { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin: 20px 0; }
+        .info-pill { background: #fdf2e9; padding: 15px; border-radius: 10px; border-left: 4px solid var(--accent); }
+
+        .package-container { margin-top: 30px; background: #f9f9f9; padding: 20px; border-radius: 12px; border: 1px dashed #ccc; }
+        .package-item { display: flex; justify-content: space-between; align-items: center; background: white; padding: 15px; margin-bottom: 10px; border-radius: 8px; }
+        .price { color: var(--success); font-weight: bold; font-size: 1.2rem; }
+
+        .btn-book { background: var(--success); color: white; border: none; padding: 8px 15px; border-radius: 5px; cursor: pointer; }
+        .btn-close { background: var(--primary); color: white; padding: 12px; width: 100%; border: none; border-radius: 100px; cursor: pointer; margin-top: 20px; }
+        .close-x { position: absolute; top: 15px; right: 20px; font-size: 2.5rem; color: white; cursor: pointer; z-index: 10; }
+        .map-link { color: #2980b9; text-decoration: none; font-weight: bold; font-size: 0.85rem; display: block; margin-top: 5px; }
+
+        /* --- Admin Dashboard --- */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 20px;
+            border-radius: 12px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            border-left: 4px solid var(--accent);
+        }
+
+        .stat-card h3 {
+            margin: 0 0 10px 0;
+            color: #666;
+            font-size: 0.9rem;
+            text-transform: uppercase;
+        }
+
+        .stat-card .value {
+            font-size: 2.5rem;
+            font-weight: bold;
+            color: var(--primary);
+        }
+
+        .stat-card .trend {
+            font-size: 0.85rem;
+            color: var(--success);
+            margin-top: 5px;
+        }
+
+        .admin-table {
+            width: 100%;
+            border-collapse: collapse;
+            background: white;
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            margin-top: 15px;
+        }
+
+        .admin-table th {
+            background: var(--primary);
+            color: white;
+            padding: 15px;
+            text-align: left;
+            font-weight: bold;
+        }
+
+        .admin-table td {
+            padding: 12px 15px;
+            border-bottom: 1px solid #eee;
+        }
+
+        .admin-table tr:hover {
+            background: #f9f9f9;
+        }
+
+        .login-modal {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background: white;
+            padding: 20px;
+            border-radius: 12px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.2);
+            z-index: 5500;
+            max-width: 300px;
+        }
+
+        .login-modal input {
+            width: 100%;
+            padding: 10px;
+            margin-bottom: 10px;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            box-sizing: border-box;
+        }
+
+        .login-modal button {
+            width: 100%;
+            padding: 10px;
+            margin-bottom: 5px;
+            background: var(--accent);
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        /* --- SEPARATE ADMIN INTERFACE --- */
+        #admin-interface {
+            display: none;
+            width: 100%;
+            height: 100vh;
+            background: #f0f2f5;
+        }
+
+        #admin-interface.active {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .admin-navbar {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 15px 5%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+
+        .admin-navbar h1 {
+            margin: 0;
+            font-size: 1.8rem;
+            font-weight: bold;
+        }
+
+        .admin-navbar-right {
+            display: flex;
+            gap: 15px;
+            align-items: center;
+        }
+
+        .admin-navbar-right span {
+            font-size: 0.95rem;
+        }
+
+        .admin-navbar-right button {
+            padding: 8px 20px;
+            background: rgba(255,255,255,0.2);
+            color: white;
+            border: 1px solid white;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.3s;
+        }
+
+        .admin-navbar-right button:hover {
+            background: white;
+            color: #667eea;
+        }
+
+        .admin-sidebar {
+            position: fixed;
+            left: 0;
+            top: 60px;
+            width: 250px;
+            height: calc(100vh - 60px);
+            background: white;
+            border-right: 1px solid #ddd;
+            padding: 20px 0;
+            overflow-y: auto;
+        }
+
+        .admin-sidebar-item {
+            padding: 15px 20px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 1rem;
+            color: #333;
+            transition: all 0.3s;
+            border-left: 3px solid transparent;
+        }
+
+        .admin-sidebar-item:hover {
+            background: #f5f5f5;
+            color: #667eea;
+        }
+
+        .admin-sidebar-item.active {
+            background: #ede7f6;
+            color: #667eea;
+            border-left-color: #667eea;
+            font-weight: bold;
+        }
+
+        .admin-content {
+            margin-left: 250px;
+            margin-top: 60px;
+            padding: 30px 5%;
+        }
+
+        .admin-section {
+            display: none;
+        }
+
+        .admin-section.active {
+            display: block;
+        }
+
+        .admin-card {
+            background: white;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+
+        .admin-card h2 {
+            color: #667eea;
+            margin-top: 0;
+            margin-bottom: 15px;
+        }
+
+        .admin-stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .admin-stat {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 25px;
+            border-radius: 12px;
+            text-align: center;
+        }
+
+        .admin-stat .label {
+            font-size: 0.9rem;
+            opacity: 0.9;
+            margin-bottom: 10px;
+        }
+
+        .admin-stat .number {
+            font-size: 2.5rem;
+            font-weight: bold;
+        }
+
+        .admin-stat .detail {
+            font-size: 0.8rem;
+            margin-top: 10px;
+            opacity: 0.8;
+        }
+
+        @media (max-width: 768px) {
+            .admin-sidebar {
+                width: 250px;
+            }
+            .admin-content {
+                margin-left: 250px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+
+    <div id="auth-screen">
+        <div class="login-box">
+            <h2 style="margin-top:0">Welcome to GoTravel</h2>
+            <p style="color: #666; margin-bottom: 20px;">Enter your details to view states and booking packages</p>
+            <input type="text" id="userContact" placeholder="Email or Mobile Number">
+            <button class="btn-login" onclick="loginUser()">Login & Explore</button>
+            <p style="margin-top:20px; color:#999; font-size:0.9rem;">━━━━━━━ or ━━━━━━━</p>
+            <a href="admin.html" class="btn-login" style="display:inline-block; text-decoration:none; text-align:center; width:100%; padding:10px 12px; background:linear-gradient(135deg, #667eea 0%, #764ba2 100%); color:white; border-radius:8px; margin-top:15px;">🔐 Admin Login</a>
+        </div>
+    </div>
+
+    <nav class="navbar">
+        <div style="font-weight:bold; font-size:1.5rem">GO<span>BHARATH</span></div>
+        <div class="nav-tabs" style="display:flex; gap:10px; margin:0 20px;">
+            <button id="tab-home" onclick="switchTab('home')" style="background:#fff;color:#2c3e50;border:none;padding:8px 15px;border-radius:20px;cursor:pointer;font-weight:bold;">Home</button>
+            <button id="tab-wishlist" onclick="switchTab('wishlist')" style="background:transparent;color:white;border:1px solid #fff;padding:8px 15px;border-radius:20px;cursor:pointer;">Wishlist</button>
+            <button id="tab-itinerary" onclick="switchTab('itinerary')" style="background:transparent;color:white;border:1px solid #fff;padding:8px 15px;border-radius:20px;cursor:pointer;">Itinerary</button>
+            <button id="tab-profile" onclick="switchTab('profile')" style="background:transparent;color:white;border:1px solid #fff;padding:8px 15px;border-radius:20px;cursor:pointer;">Profile</button>
+            <button id="admin-tab" onclick="switchTab('admin')" style="background:transparent;color:white;border:1px solid #fff;padding:8px 15px;border-radius:20px;cursor:pointer;display:none;">Admin</button>
+        </div>
+        <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+            <span id="cart-count" style="background:#fff;color:#2c3e50;padding:5px 12px;border-radius:50px;font-weight:bold;cursor:pointer;" onclick="openCart()">Cart: 0</span>
+            <button id="theme-toggle" style="border:none;background:#fff;color:#2c3e50;padding:6px 12px;border-radius:20px;cursor:pointer;" onclick="toggleTheme()">Dark Mode</button>
+            <button id="login-btn" style="border:none;background:#3498db;color:#fff;padding:6px 12px;border-radius:20px;cursor:pointer;display:none;" onclick="showLoginModal()">Login</button>
+            <button id="logout-btn" style="border:none;background:#27ae60;color:#fff;padding:6px 12px;border-radius:20px;cursor:pointer;" onclick="logout()">Logout</button>
+            <div class="user-profile" id="user-display"></div>
+        </div>
+    </nav>
+
+    <div id="home-view" style="display:block;">
+        <div class="search-container" style="padding:15px 5%;background:white;border-bottom:1px solid #ddd;">
+            <input type="text" id="stateSearch" placeholder="🔍 Search state or resort..." onkeyup="searchStates()" style="width:100%;padding:12px 15px;border-radius:20px;border:1px solid #ddd;font-size:1rem;">
+        </div>
+
+        <div class="filter-container">
+            <button class="filter-btn active" onclick="filterByRegion('All', this)">All India</button>
+            <button class="filter-btn" onclick="filterByRegion('North', this)">North</button>
+            <button class="filter-btn" onclick="filterByRegion('South', this)">South</button>
+            <button class="filter-btn" onclick="filterByRegion('West', this)">West</button>
+            <button class="filter-btn" onclick="filterByRegion('East', this)">East</button>
+            <button class="filter-btn" onclick="filterByRegion('NE', this)">North-East</button>
+        </div>
+
+        <div class="control-row">
+            <label for="sortOptions" style="font-weight:bold;color:#2c3e50;">Sort:</label>
+            <select id="sortOptions" onchange="applySort()">
+                <option value="priceAsc">Price Ascending</option>
+                <option value="priceDesc">Price Descending</option>
+                <option value="ratingDesc">Rating High to Low</option>
+                <option value="nameAsc">Name A-Z</option>
+            </select>
+            <label for="travelType" style="font-weight:bold;color:#2c3e50;">Travel Type:</label>
+            <select id="travelType" onchange="setTravelType()">
+                <option value="All">All</option>
+                <option value="Adventure">Adventure</option>
+                <option value="Relaxation">Relaxation</option>
+                <option value="Cultural">Cultural</option>
+                <option value="Beach">Beach</option>
+                <option value="Nature">Nature</option>
+            </select>
+            <label for="amenitiesFilter" style="font-weight:bold;color:#2c3e50;">Amenities:</label>
+            <select id="amenitiesFilter" onchange="setAmenitiesFilter()" multiple style="width:150px;padding:6px;">
+                <option value="WiFi">WiFi</option>
+                <option value="Pool">Pool</option>
+                <option value="AC">AC</option>
+                <option value="Kitchen">Kitchen</option>
+                <option value="Parking">Parking</option>
+                <option value="Gym">Gym</option>
+            </select>
+            <label for="bedsFilter" style="font-weight:bold;color:#2c3e50;">Beds:</label>
+            <select id="bedsFilter" onchange="setBedsFilter()">
+                <option value="0">Any</option>
+                <option value="1">1+</option>
+                <option value="2">2+</option>
+                <option value="3">3+</option>
+                <option value="4">4+</option>
+            </select>
+            <label for="roomsFilter" style="font-weight:bold;color:#2c3e50;">Rooms:</label>
+            <select id="roomsFilter" onchange="setRoomsFilter()">
+                <option value="0">Any</option>
+                <option value="1">1</option>
+                <option value="2">2+</option>
+                <option value="3">3+</option>
+            </select>
+            <button id="fav-toggle" onclick="toggleFavoritesOnly()">♥ Favorites</button>
+            <label for="minPrice" style="font-weight:bold;color:#2c3e50;">Min Price</label>
+            <input id="minPrice" type="number" value="0" min="0" style="width:90px;padding:6px;border-radius:6px;border:1px solid #ccc;" oninput="setPriceFilter()">
+            <label for="maxPrice" style="font-weight:bold;color:#2c3e50;">Max Price</label>
+            <input id="maxPrice" type="number" value="10000" min="0" style="width:100px;padding:6px;border-radius:6px;border:1px solid #ccc;" oninput="setPriceFilter()">
+            <label for="ratingFilter" style="font-weight:bold;color:#2c3e50;">Rating</label>
+            <input id="ratingFilter" type="range" min="0" max="5" step="0.1" value="0" onchange="setRatingFilter()"/>
+            <span id="price-filter-display" style="font-weight:bold;color:#2c3e50;">Price: ₹0 - ₹10000</span>
+        </div>
+
+        <main class="container">
+            <div id="state-container" class="state-grid"></div>
+        </main>
+    </div>
+
+    <div id="wishlist-view" style="display:none; padding:2rem 5%;">
+        <h2 style="color:#2c3e50;">My Wishlist (❤️ Favorites)</h2>
+        <div id="wishlist-container" style="display:grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap:25px;"></div>
+    </div>
+
+    <div id="itinerary-view" style="display:none; padding:2rem 5%;">
+        <h2 style="color:#2c3e50;">My Itinerary Builder</h2>
+        <div id="itinerary-container" style="background:#f9f9f9; padding:20px; border-radius:12px;"></div>
+    </div>
+
+    <div id="profile-view" style="display:none; padding:2rem 5%;">
+        <h2 style="color:#2c3e50;">My Profile & Booking History</h2>
+        <div id="profile-container" style="background:#f9f9f9; padding:20px; border-radius:12px;"></div>
+    </div>
+
+    <div id="admin-view" style="display:none; padding:2rem 5%;">
+        <div class="admin-header">
+            <h2 style="color:#2c3e50; margin:0;">📊 Admin Dashboard</h2>
+            <div style="display:flex; gap:10px;">
+                <button class="admin-btn" data-view="stats" onclick="switchAdminView('stats')" style="padding:10px 20px; background:var(--accent); color:white; border:none; border-radius:8px; cursor:pointer; font-weight:bold;">Statistics</button>
+                <button class="admin-btn" data-view="users" onclick="switchAdminView('users')" style="padding:10px 20px; background:#ddd; color:#333; border:none; border-radius:8px; cursor:pointer; font-weight:bold;">Users</button>
+                <button class="admin-btn" data-view="bookings" onclick="switchAdminView('bookings')" style="padding:10px 20px; background:#ddd; color:#333; border:none; border-radius:8px; cursor:pointer; font-weight:bold;">Bookings</button>
+            </div>
+        </div>
+
+        <div id="admin-stats" style="display:block;">
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <h3>Total Users</h3>
+                    <div class="value" id="total-users">0</div>
+                    <div class="trend">↑ Active this month</div>
+                </div>
+                <div class="stat-card">
+                    <h3>Total Bookings</h3>
+                    <div class="value" id="total-bookings">0</div>
+                    <div class="trend">↑ In progress</div>
+                </div>
+                <div class="stat-card">
+                    <h3>Revenue (₹)</h3>
+                    <div class="value" id="total-revenue">0</div>
+                    <div class="trend">↑ This month</div>
+                </div>
+                <div class="stat-card">
+                    <h3>Popular State</h3>
+                    <div class="value" id="popular-state" style="font-size:1.5rem;">-</div>
+                    <div class="trend">Most booked</div>
+                </div>
+            </div>
+
+            <h3 style="color:#2c3e50; margin-top:30px;">Booking Trends</h3>
+            <p style="color:#666;">Top destinations this month:</p>
+            <table class="admin-table">
+                <thead>
+                    <tr>
+                        <th>Destination</th>
+                        <th>Bookings</th>
+                        <th>Revenue (₹)</th>
+                        <th>Avg Rating</th>
+                    </tr>
+                </thead>
+                <tbody id="booking-trends"></tbody>
+            </table>
+        </div>
+
+        <div id="admin-users" style="display:none;">
+            <h3 style="color:#2c3e50;">Active Users</h3>
+            <table class="admin-table">
+                <thead>
+                    <tr>
+                        <th>User ID</th>
+                        <th>Contact</th>
+                        <th>Joined Date</th>
+                        <th>Bookings</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody id="users-list"></tbody>
+            </table>
+        </div>
+
+        <div id="admin-bookings" style="display:none;">
+            <h3 style="color:#2c3e50;">Recent Bookings</h3>
+            <table class="admin-table">
+                <thead>
+                    <tr>
+                        <th>Booking ID</th>
+                        <th>User</th>
+                        <th>Destination</th>
+                        <th>Date</th>
+                        <th>Status</th>
+                        <th>Amount (₹)</th>
+                    </tr>
+                </thead>
+                <tbody id="bookings-list"></tbody>
+            </table>
+        </div>
+    </div>
+
+    <div id="login-modal" class="login-modal" style="display:flex; flex-direction:column; position:fixed; bottom:20px; right:20px; background:white; padding:20px; border-radius:12px; box-shadow:0 5px 20px rgba(0,0,0,0.2); z-index:5500; max-width:300px; gap:10px;">
+        <span onclick="closeLoginModal()" style="cursor:pointer; float:right; font-size:1.5rem; color:#999;">×</span>
+        <h3 style="margin-top:0; color:#2c3e50; margin-bottom:5px;">🔐 Login</h3>
+        <p style="color:#666; font-size:0.9rem; margin:0 0 10px 0;">Access your account</p>
+        <input type="email" id="quick-email" placeholder="Email" style="padding:10px; border:1px solid #ddd; border-radius:6px; box-sizing:border-box;" />
+        <input type="tel" id="quick-phone" placeholder="Phone" style="padding:10px; border:1px solid #ddd; border-radius:6px; box-sizing:border-box;" />
+        <button onclick="quickLogin()" style="padding:10px; background:#2980b9; color:white; border:none; border-radius:6px; cursor:pointer; font-weight:bold;">Login</button>
+        <button onclick="closeLoginModal()" style="padding:10px; background:#ddd; color:#333; border:none; border-radius:6px; cursor:pointer;">Close</button>
+    </div>
+
+    <div id="modal-overlay">
+        <span class="close-x" onclick="closeModal()">×</span>
+        <div class="modal-content" id="modal-data"></div>
+    </div>
+
+    <script>
+        let activeRegion = 'All';
+        let activeTravelType = 'All';
+        let sortOption = 'priceAsc';
+        let showFavoritesOnly = false;
+        let selectedAmenities = [];
+        let minBeds = 0;
+        let minRooms = 0;
+        let darkMode = localStorage.getItem('gotravel-dark') === 'true';
+        let cart = JSON.parse(localStorage.getItem('gotravel-cart') || '[]');
+        let favorites = JSON.parse(localStorage.getItem('gotravel-favorites') || '[]');
+        let resorts = [];
+        let reviews = [];
+        let bookingHistory = JSON.parse(localStorage.getItem('gotravel-bookings') || '[]');
+        let minPrice = 0;
+        let maxPrice = 10000;
+        let minRating = 0;
+        let messages = JSON.parse(localStorage.getItem('gotravel-messages') || '{}');
+
+        let allStates = [
+            { id: 1, region: 'South', name: 'Andhra Pradesh', time: 'Oct-Mar', food: 'Putharekulu', culture: 'Kuchipudi', desc: 'Longest coastline on the east.', img: 'https://s7ap1.scene7.com/is/image/incredibleindia/varaha-lakshmi-narasimha-temple-buddhist-complex-visakhapatnam-andhra-pradesh-1-attr-hero?qlt=82&ts=1742150957215', spots: ['Tirupati', 'Araku Valley'], price: 4500, rating: 4.5 },
+            { id: 2, region: 'NE', name: 'Arunachal Pradesh', time: 'Oct-Apr', food: 'Thukpa', culture: 'Aji Lhamu', desc: 'The Land of the Rising Sun.', img: 'https://images.unsplash.com/photo-1625505826533-5c80aca7d157?w=600', spots: ['Tawang', 'Ziro Valley'], price: 6000, rating: 4.8 },
+            { id: 3, region: 'NE', name: 'Assam', time: 'Nov-Apr', food: 'Masor Tenga', culture: 'Bihu', desc: 'Known for tea and silk.', img: 'https://images.unsplash.com/photo-1572455986981-c756f91f3792?w=600', spots: ['Kaziranga', 'Majuli'], price: 5500, rating: 4.4 },
+            { id: 4, region: 'East', name: 'Bihar', time: 'Oct-Mar', food: 'Litti Chokha', culture: 'Chhath Puja', desc: 'Birthplace of Buddhism.', img: 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcS5ja1bgghobtfyXfgB1EXezkcLzaW8foD6vw&s', spots: ['Nalanda', 'Bodh Gaya'], price: 3500, rating: 4.0 },
+            { id: 12, region: 'South', name: 'Karnataka', time: 'Oct-Mar', food: 'Bisi Bele Bath', culture: 'Yakshagana', desc: 'Heritage & Technology hub.', img: 'https://www.anubhavvacations.in/blog/wp-content/uploads/2024/12/famous-tourist-places-in-karnataka.webp', spots: ['Mysore Palace', 'Hampi'], price: 4800, rating: 4.6 },
+            { id: 13, region: 'South', name: 'Kerala', time: 'Sep-Mar', food: 'Appam', culture: 'Kathakali', desc: "God's Own Country.", img: 'https://images.unsplash.com/photo-1602216056096-3b40cc0c9944?w=600', spots: ['Munnar', 'Alleppey'], price: 5400, rating: 4.9 },
+            { id: 15, region: 'West', name: 'Maharashtra', time: 'Oct-Mar', food: 'Puran Poli', culture: 'Lavani', desc: 'The Gateway to India.', img: 'https://images.unsplash.com/photo-1566552881560-0be862a7c445?w=600', spots: ['Ajanta Caves', 'Gateway of India'], price: 5000, rating: 4.7 },
+            { id: 22, region: 'West', name: 'Rajasthan', time: 'Oct-Mar', food: 'Dal Baati', culture: 'Ghoomar', desc: 'The Land of Kings.', img: 'https://images.unsplash.com/photo-1599661046289-e31897846e41?w=600', spots: ['Amber Fort', 'Udaipur'], price: 5500, rating: 4.8 },
+            { id: 30, region: 'North', name: 'Delhi', time: 'Nov-Feb', food: 'Chole Bhature', culture: 'Mughal', desc: 'National Capital.', img: 'https://images.unsplash.com/photo-1587474260584-136574528ed5?w=600', spots: ['Red Fort', 'India Gate'], price: 3900, rating: 4.3, travelTypes: ['Cultural', 'City'] },
+            { id: 34, region: 'North', name: 'Himachal Pradesh', time: 'Mar-Jun', food: 'Sidu', culture: 'Lahauli', desc: 'Hill stations and adventure.', img: 'https://images.unsplash.com/photo-1542831371-29b0f74f9713?w=600', spots: ['Manali', 'Shimla'], price: 5200, rating: 4.7, travelTypes: ['Adventure', 'Nature'] },
+            { id: 7, region: 'South', name: 'Tamil Nadu', time: 'Oct-Mar', food: 'Dosa', culture: 'Bharatanatyam', desc: 'Temples and cuisine.', img: 'https://images.unsplash.com/photo-1501595099909-490db4b8d8c4?w=600', spots: ['Chennai', 'Madurai'], price: 4700, rating: 4.6, travelTypes: ['Cultural', 'Nature'] },
+            { id: 26, region: 'West', name: 'Goa', time: 'Nov-Feb', food: 'Seafood', culture: 'Carnival', desc: 'Beaches and nightlife.', img: 'https://images.unsplash.com/photo-1524504388940-b1c1722653e1?w=600', spots: ['Baga Beach', 'Panaji'], price: 6200, rating: 4.9, travelTypes: ['Beach', 'Relaxation', 'Party'] },
+            { id: 32, region: 'North', name: 'Punjab', time: 'Oct-Mar', food: 'Butter Chicken', culture: 'Bhangra', desc: 'Hospitality and cuisine.', img: 'https://images.unsplash.com/photo-1594322436405-60f45ce4d988?w=600', spots: ['Amritsar', 'Chandigarh'], price: 4300, rating: 4.5 }
+        ];
+
+        function prepareState(s) {
+            const defaults = {
+                hostName: `Host ${s.name}`,
+                hostRating: s.rating ? Math.min(5, (s.rating + 0.3)).toFixed(1) : '4.5',
+                isSuperhost: s.rating >= 4.7,
+                reviewCount: Math.max(20, Math.round((s.rating || 4.0) * 15)),
+                bookingType: (s.rating >= 4.6) ? 'instant' : 'request',
+                cancellation: 'Full refund if cancelled 5 days before check-in; 50% refund within 5 days before check-in.',
+                packageOptions: [
+                    { name: 'Budget', multiplier: 0.85, subtitle: 'Low cost package, core experiences only' },
+                    { name: 'Standard', multiplier: 1.00, subtitle: 'Balanced value and comforts' },
+                    { name: 'Premium', multiplier: 1.25, subtitle: 'Luxury stays, guided tours, extras' }
+                ],
+                amenities: ['WiFi', 'Kitchen', 'AC', 'Parking'],
+                houseRules: ['No smoking', 'No loud music', 'No pets'],
+                vehicles: ['Car', 'Bus'],
+                foodOptions: ['Local cuisine', 'Vegetarian']
+            };
+            const imageSource = s.img || s.image || 'https://via.placeholder.com/600x400?text=Travel+Destination';
+            return {
+                ...s,
+                img: imageSource,
+                image: imageSource,
+                hostName: s.hostName || defaults.hostName,
+                hostRating: s.hostRating || defaults.hostRating,
+                isSuperhost: s.isSuperhost !== undefined ? s.isSuperhost : defaults.isSuperhost,
+                reviewCount: s.reviewCount || defaults.reviewCount,
+                bookingType: s.bookingType || defaults.bookingType,
+                cancellation: s.cancellation || defaults.cancellation,
+                packageOptions: Array.isArray(s.packageOptions) && s.packageOptions.length > 0 ? s.packageOptions : defaults.packageOptions,
+                amenities: Array.isArray(s.amenities) && s.amenities.length > 0 ? s.amenities : defaults.amenities,
+                houseRules: Array.isArray(s.houseRules) && s.houseRules.length > 0 ? s.houseRules : defaults.houseRules,
+                vehicles: Array.isArray(s.vehicles) && s.vehicles.length > 0 ? s.vehicles : defaults.vehicles,
+                foodOptions: Array.isArray(s.foodOptions) && s.foodOptions.length > 0 ? s.foodOptions : defaults.foodOptions,
+                beds: s.beds || 1,
+                rooms: s.rooms || 1
+            };
+        }
+
+        allStates = allStates.map(prepareState);
+
+        function init() {
+            const user = localStorage.getItem('gotravel-user');
+            document.getElementById('auth-screen').style.display = 'none'; // Always hide auth screen, show home first
+
+            if (user) {
+                document.getElementById('user-display').innerText = '👤 ' + user;
+                if (!localStorage.getItem('gotravel-joined')) {
+                    localStorage.setItem('gotravel-joined', Date.now());
+                }
+                filterAndRender();
+            } else {
+                // Show login modal when not authenticated
+                setTimeout(() => {
+                    showLoginModal();
+                }, 500);
+            }
+            
+            updateAuthUI();
+            applyTheme();
+            updateCartCount();
+            renderFavorites();
+
+            fetch('states.json')
+                .then(resp => resp.json())
+                .then(data => { allStates = data.map(prepareState); filterAndRender(); })
+                .catch(err => console.log('states.json not found, using defaults'));
+
+            fetch('resorts.json')
+                .then(resp => resp.json())
+                .then(data => { resorts = data; })
+                .catch(() => { console.log('resorts.json not found'); });
+
+            fetch('reviews.json')
+                .then(resp => resp.json())
+                .then(data => { reviews = data; })
+                .catch(() => { console.log('reviews.json not found'); });
+        }
+
+        function showLoginModal() {
+            const modal = document.getElementById('login-modal');
+            if (modal) modal.style.display = 'flex';
+        }
+
+        function closeLoginModal() {
+            const modal = document.getElementById('login-modal');
+            if (modal) modal.style.display = 'none';
+        }
+
+        function quickLogin() {
+            const email = document.getElementById('quick-email')?.value || '';
+            const phone = document.getElementById('quick-phone')?.value || '';
+            
+            if (email || phone) {
+                localStorage.setItem('gotravel-user', email || phone);
+                closeLoginModal();
+                location.reload();
+            } else {
+                alert('Please enter email or phone');
+            }
+        }
+
+        function checkAdminRole() {
+            const admin = localStorage.getItem('gotravel-admin');
+            const adminView = document.getElementById('admin-view');
+            const adminTab = document.getElementById('admin-tab');
+            if (admin && adminView) {
+                adminView.style.display = 'block';
+                adminTab.style.display = 'inline-block';
+                generateAdminStats();
+            }
+        }
+
+        function switchAdminView(view) {
+            document.getElementById('admin-stats').style.display = view === 'stats' ? 'block' : 'none';
+            document.getElementById('admin-users').style.display = view === 'users' ? 'block' : 'none';
+            document.getElementById('admin-bookings').style.display = view === 'bookings' ? 'block' : 'none';
+            
+            // Update active button
+            document.querySelectorAll('.admin-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            document.querySelector(`[data-view="${view}"]`)?.classList.add('active');
+        }
+
+        function generateAdminStats() {
+            const bookings = JSON.parse(localStorage.getItem('gotravel-bookings') || '[]');
+            const users = new Set(JSON.parse(localStorage.getItem('gotravel-users') || '[]'));
+            
+            let totalRevenue = 0;
+            let popularState = {};
+            
+            bookings.forEach(booking => {
+                totalRevenue += booking.totalPrice || 0;
+                popularState[booking.state] = (popularState[booking.state] || 0) + 1;
+            });
+            
+            let topState = Object.entries(popularState).length > 0 
+                ? Object.entries(popularState).sort((a, b) => b[1] - a[1])[0][0] 
+                : 'N/A';
+            
+            // Update stat cards
+            const statsContainer = document.querySelector('.stats-grid');
+            if (statsContainer) {
+                statsContainer.innerHTML = `
+                    <div class="stat-card">
+                        <h3>Total Users</h3>
+                        <div class="value">${users.size}</div>
+                        <div class="trend">+5% from last month</div>
+                    </div>
+                    <div class="stat-card">
+                        <h3>Total Bookings</h3>
+                        <div class="value">${bookings.length}</div>
+                        <div class="trend">+12% from last month</div>
+                    </div>
+                    <div class="stat-card">
+                        <h3>Revenue</h3>
+                        <div class="value">₹${totalRevenue.toLocaleString()}</div>
+                        <div class="trend">+8% from last month</div>
+                    </div>
+                    <div class="stat-card">
+                        <h3>Popular State</h3>
+                        <div class="value">${topState}</div>
+                        <div class="trend">${popularState[topState] || 0} bookings</div>
+                    </div>
+                `;
+            }
+            
+            renderUsersTable();
+            renderBookingsTable();
+        }
+
+        function renderUsersTable() {
+            const users = JSON.parse(localStorage.getItem('gotravel-users') || '[]');
+            const adminUsersDiv = document.getElementById('admin-users');
+            
+            if (adminUsersDiv) {
+                let html = `
+                    <h3>Registered Users</h3>
+                    <table class="admin-table">
+                        <tr>
+                            <th>User ID</th>
+                            <th>Email/Phone</th>
+                            <th>Join Date</th>
+                            <th>Status</th>
+                        </tr>
+                `;
+                
+                users.forEach((user, idx) => {
+                    const joinDate = new Date(parseInt(localStorage.getItem('gotravel-joined') || Date.now())).toLocaleDateString();
+                    html += `
+                        <tr>
+                            <td>#${idx + 1}</td>
+                            <td>${user}</td>
+                            <td>${joinDate}</td>
+                            <td><span style="color: var(--success); font-weight: bold;">Active</span></td>
+                        </tr>
+                    `;
+                });
+                
+                html += '</table>';
+                adminUsersDiv.innerHTML = html;
+            }
+        }
+
+        function renderBookingsTable() {
+            const bookings = JSON.parse(localStorage.getItem('gotravel-bookings') || '[]');
+            const adminBookingsDiv = document.getElementById('admin-bookings');
+            
+            if (adminBookingsDiv) {
+                let html = `
+                    <h3>Recent Bookings</h3>
+                    <table class="admin-table">
+                        <tr>
+                            <th>Booking ID</th>
+                            <th>Destination</th>
+                            <th>User</th>
+                            <th>Price</th>
+                            <th>Date</th>
+                        </tr>
+                `;
+                
+                bookings.slice(-10).reverse().forEach((booking, idx) => {
+                    const bookingDate = new Date(booking.date).toLocaleDateString();
+                    html += `
+                        <tr>
+                            <td>#${booking.id || idx + 1}</td>
+                            <td>${booking.state || 'N/A'}</td>
+                            <td>${booking.user || 'N/A'}</td>
+                            <td>₹${booking.totalPrice || 0}</td>
+                            <td>${bookingDate}</td>
+                        </tr>
+                    `;
+                });
+                
+                html += '</table>';
+                adminBookingsDiv.innerHTML = html;
+            }
+        }
+
+        function applyTheme() {
+            document.body.classList.toggle('dark', darkMode);
+            localStorage.setItem('gotravel-dark', darkMode.toString());
+            document.getElementById('theme-toggle').textContent = darkMode ? 'Light Mode' : 'Dark Mode';
+        }
+
+        function toggleTheme() {
+            darkMode = !darkMode;
+            applyTheme();
+        }
+
+        function loginUser() {
+            const contact = document.getElementById('userContact').value.trim();
+            const isEmail = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(contact);
+            const isPhone = /^\d{10}$/.test(contact);
+
+            if (isEmail || isPhone) {
+                localStorage.setItem('gotravel-user', contact);
+                document.getElementById('auth-screen').style.display = 'none';
+                document.getElementById('user-display').innerText = '👤 ' + contact;
+                filterAndRender();
+            } else {
+                alert('Please enter a valid email or 10-digit mobile number.');
+            }
+        }
+
+        function switchToAdminMode() {
+            document.getElementById('auth-screen').style.display = 'none';
+            document.getElementById('admin-login-screen').style.display = 'flex';
+        }
+
+        function switchToUserMode() {
+            document.getElementById('admin-login-screen').style.display = 'none';
+            document.getElementById('auth-screen').style.display = 'flex';
+        }
+
+        function adminLogin() {
+            const username = document.getElementById('admin-user-input').value.trim();
+            const password = document.getElementById('admin-pass-input').value.trim();
+
+            // Simple admin credentials (can be customized)
+            const validAdminUsers = {
+                'admin': 'admin123',
+                'administrator': 'admin@123'
+            };
+
+            if (validAdminUsers[username] && validAdminUsers[username] === password) {
+                localStorage.setItem('gotravel-admin', username);
+                localStorage.setItem('gotravel-admin-login-time', new Date().toISOString());
+                document.getElementById('admin-login-screen').style.display = 'none';
+                document.getElementById('admin-interface').classList.add('active');
+                document.getElementById('admin-welcome').innerText = `Welcome, ${username}`;
+                loadAdminDashboard();
+            } else {
+                alert('Invalid admin credentials. Try: username=admin, password=admin123');
+            }
+        }
+
+        function adminLogout() {
+            localStorage.removeItem('gotravel-admin');
+            localStorage.removeItem('gotravel-admin-login-time');
+            document.getElementById('admin-interface').classList.remove('active');
+            document.getElementById('admin-login-screen').style.display = 'flex';
+            document.getElementById('admin-user-input').value = '';
+            document.getElementById('admin-pass-input').value = '';
+        }
+
+        function switchAdminView(viewName) {
+            // Hide all sections
+            document.querySelectorAll('.admin-section').forEach(section => {
+                section.classList.remove('active');
+            });
+            // Deactivate all sidebar items
+            document.querySelectorAll('.admin-sidebar-item').forEach(item => {
+                item.classList.remove('active');
+            });
+
+            // Show selected section
+            document.getElementById('admin-' + viewName + '-view').classList.add('active');
+
+            // Activate sidebar item
+            event.target.classList.add('active');
+
+            // Load data for specific view
+            if (viewName === 'users') loadAdminUsers();
+            if (viewName === 'bookings') loadAdminBookings();
+            if (viewName === 'destinations') loadAdminDestinations();
+            if (viewName === 'revenue') loadAdminRevenue();
+            if (viewName === 'reports') loadAdminReports();
+        }
+
+        function loadAdminDashboard() {
+            const bookings = JSON.parse(localStorage.getItem('gotravel-bookings') || '[]');
+            const users = JSON.parse(localStorage.getItem('gotravel-users') || '[]');
+
+            let totalRevenue = 0;
+            let popularState = {};
+
+            bookings.forEach(booking => {
+                totalRevenue += booking.totalPrice || 0;
+                popularState[booking.state] = (popularState[booking.state] || 0) + 1;
+            });
+
+            const topState = Object.entries(popularState).length > 0
+                ? Object.entries(popularState).sort((a, b) => b[1] - a[1])[0][0]
+                : 'N/A';
+
+            // Update stats
+            document.getElementById('admin-total-users').innerText = users.length;
+            document.getElementById('admin-total-bookings').innerText = bookings.length;
+            document.getElementById('admin-total-revenue').innerText = '₹' + totalRevenue.toLocaleString();
+            document.getElementById('admin-popular-dest').innerText = topState;
+
+            // Load recent bookings
+            loadAdminBookings();
+        }
+
+        function loadAdminUsers() {
+            const users = JSON.parse(localStorage.getItem('gotravel-users') || '[]');
+            const bookings = JSON.parse(localStorage.getItem('gotravel-bookings') || '[]');
+            const tbody = document.getElementById('admin-users-list');
+            tbody.innerHTML = '';
+
+            users.forEach((user, idx) => {
+                const userBookings = bookings.filter(b => b.user === user);
+                const totalSpent = userBookings.reduce((sum, b) => sum + (b.totalPrice || 0), 0);
+                const joinDate = new Date(parseInt(localStorage.getItem('gotravel-joined') || Date.now())).toLocaleDateString();
+
+                const row = `
+                    <tr>
+                        <td>#${idx + 1}</td>
+                        <td>${user}</td>
+                        <td>${joinDate}</td>
+                        <td>${userBookings.length}</td>
+                        <td>₹${totalSpent.toLocaleString()}</td>
+                        <td><span style="color:#27ae60; font-weight:bold;">Active</span></td>
+                    </tr>
+                `;
+                tbody.innerHTML += row;
+            });
+
+            if (users.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="6" style="text-align:center; color:#999;">No users found</td></tr>';
+            }
+        }
+
+        function loadAdminBookings() {
+            const bookings = JSON.parse(localStorage.getItem('gotravel-bookings') || '[]');
+            const tbody = document.getElementById('admin-recent-bookings') || document.getElementById('admin-all-bookings');
+            if (!tbody) return;
+            tbody.innerHTML = '';
+
+            const displayBookings = document.getElementById('admin-all-bookings') ? bookings : bookings.slice(-10).reverse();
+
+            (document.getElementById('admin-all-bookings') ? bookings : bookings.slice(-10).reverse()).forEach(booking => {
+                const row = `
+                    <tr>
+                        <td>#${booking.id || 'N/A'}</td>
+                        <td>${booking.user || 'N/A'}</td>
+                        <td>${booking.state || 'N/A'}</td>
+                        ${document.getElementById('admin-all-bookings') ? `<td>${booking.checkIn || 'N/A'}</td>` : ''}
+                        ${document.getElementById('admin-all-bookings') ? `<td>${booking.checkOut || 'N/A'}</td>` : ''}
+                        ${document.getElementById('admin-all-bookings') ? `<td>${booking.guests || 'N/A'}</td>` : ''}
+                        <td>₹${booking.totalPrice || 0}</td>
+                        <td><span style="color:#27ae60; font-weight:bold;">${booking.status || 'Confirmed'}</span></td>
+                    </tr>
+                `;
+                tbody.innerHTML += row;
+            });
+
+            if (bookings.length === 0) {
+                const cols = document.getElementById('admin-all-bookings') ? 8 : 6;
+                tbody.innerHTML = `<tr><td colspan="${cols}" style="text-align:center; color:#999;">No bookings found</td></tr>`;
+            }
+        }
+
+        function loadAdminDestinations() {
+            const tbody = document.getElementById('admin-destinations-list');
+            const bookings = JSON.parse(localStorage.getItem('gotravel-bookings') || '[]');
+            tbody.innerHTML = '';
+
+            allStates.forEach(state => {
+                const stateBookings = bookings.filter(b => b.state === state.name);
+                const row = `
+                    <tr>
+                        <td>${state.name}</td>
+                        <td>${state.region || 'N/A'}</td>
+                        <td>₹${state.price || 0}</td>
+                        <td>${state.rating || 'N/A'} ⭐</td>
+                        <td>${state.spots ? state.spots.length : 0}</td>
+                        <td>${stateBookings.length}</td>
+                    </tr>
+                `;
+                tbody.innerHTML += row;
+            });
+        }
+
+        function loadAdminRevenue() {
+            const bookings = JSON.parse(localStorage.getItem('gotravel-bookings') || '[]');
+            let totalRevenue = 0;
+            let stateRevenue = {};
+            let totalBookings = 0;
+            let usersCount = new Set();
+
+            bookings.forEach(booking => {
+                totalRevenue += booking.totalPrice || 0;
+                stateRevenue[booking.state] = (stateRevenue[booking.state] || 0) + (booking.totalPrice || 0);
+                totalBookings++;
+                if (booking.user) usersCount.add(booking.user);
+            });
+
+            const avgBooking = totalBookings > 0 ? Math.round(totalRevenue / totalBookings) : 0;
+            const conversionRate = usersCount.size > 0 ? Math.round((totalBookings / usersCount.size) * 100) : 0;
+
+            document.getElementById('admin-monthly-revenue').innerText = '₹' + totalRevenue.toLocaleString();
+            document.getElementById('admin-avg-booking').innerText = '₹' + avgBooking.toLocaleString();
+            document.getElementById('admin-conversion').innerText = conversionRate + '%';
+
+            // Revenue by destination
+            const tbody = document.getElementById('admin-revenue-by-dest');
+            tbody.innerHTML = '';
+
+            Object.entries(stateRevenue).sort((a, b) => b[1] - a[1]).forEach(([state, revenue]) => {
+                const percentage = totalRevenue > 0 ? Math.round((revenue / totalRevenue) * 100) : 0;
+                const stateBookings = bookings.filter(b => b.state === state).length;
+                const row = `
+                    <tr>
+                        <td>${state}</td>
+                        <td>${stateBookings}</td>
+                        <td>₹${revenue.toLocaleString()}</td>
+                        <td>${percentage}%</td>
+                    </tr>
+                `;
+                tbody.innerHTML += row;
+            });
+
+            if (Object.keys(stateRevenue).length === 0) {
+                tbody.innerHTML = '<tr><td colspan="4" style="text-align:center; color:#999;">No revenue data yet</td></tr>';
+            }
+        }
+
+        function loadAdminReports() {
+            const content = document.getElementById('admin-reports-content');
+            const timestamp = new Date().toLocaleString();
+            document.getElementById('admin-last-updated').innerText = timestamp;
+
+            const bookings = JSON.parse(localStorage.getItem('gotravel-bookings') || '[]');
+            const users = JSON.parse(localStorage.getItem('gotravel-users') || '[]');
+
+            let html = `
+                <div style="background:#f5f5f5; padding:15px; border-radius:8px; margin-top:15px;">
+                    <h3 style="margin-top:0;">System Summary Report</h3>
+                    <p><strong>Report Generated:</strong> ${timestamp}</p>
+                    <p><strong>Total Registered Users:</strong> ${users.length}</p>
+                    <p><strong>Total Bookings Completed:</strong> ${bookings.length}</p>
+                    <p><strong>Total Revenue Generated:</strong> ₹${bookings.reduce((sum, b) => sum + (b.totalPrice || 0), 0).toLocaleString()}</p>
+                    <p><strong>Average Booking Value:</strong> ₹${bookings.length > 0 ? Math.round(bookings.reduce((sum, b) => sum + (b.totalPrice || 0), 0) / bookings.length) : 0}</p>
+                    <p><strong>Active States:</strong> ${new Set(bookings.map(b => b.state)).size}</p>
+                </div>
+            `;
+            content.innerHTML = html;
+        }
+
+        function generateAdminReport() {
+            loadAdminReports();
+            alert('Report generated successfully!');
+        }
+
+        function updateCartCount() {
+            document.getElementById('cart-count').innerText = 'Cart: ' + cart.length;
+            localStorage.setItem('gotravel-cart', JSON.stringify(cart));
+        }
+
+        function toggleFavorite(stateId) {
+            const idx = favorites.indexOf(stateId);
+            let action;
+            if (idx > -1) {
+                favorites.splice(idx, 1);
+                action = 'Removed from favorites';
+            } else {
+                favorites.push(stateId);
+                action = 'Added to favorites';
+            }
+            localStorage.setItem('gotravel-favorites', JSON.stringify(favorites));
+            logUserAction(action, `State ID ${stateId}`);
+            filterAndRender();
+        }
+
+        function render(data) {
+            const container = document.getElementById('state-container');
+            container.innerHTML = data.map(s => {
+                const isFav = favorites.includes(s.id);
+                const state = prepareState(s);
+                const packageOptions = state.packageOptions || [
+                    { name: 'Budget', multiplier: 0.85 },
+                    { name: 'Standard', multiplier: 1.00 },
+                    { name: 'Premium', multiplier: 1.25 }
+                ];
+                const hostTag = state.isSuperhost ? '<span style="color:#16a085; font-weight:bold; font-size:0.8rem;">Superhost</span>' : '<span style="color:#999; font-size:0.8rem;">Host</span>';
+                const bookingLabel = state.bookingType === 'instant' ? '<span style="background:#2ecc71; color:white; padding:3px 8px; border-radius:10px; font-size:0.75rem;">Instant Book</span>' : '<span style="background:#f39c12; color:white; padding:3px 8px; border-radius:10px; font-size:0.75rem;">Request to Book</span>';
+                const imageUrl = state.img || state.image || 'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMzAwIiBoZWlnaHQ9IjE4MCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48cmVjdCB3aWR0aD0iMzAwIiBoZWlnaHQ9IjE4MCIgZmlsbD0iI2NjYyIvPjx0ZXh0IHg9IjUwJSIgeT0iNTAlIiBmb250LXNpemU9IjE0IiBmaWxsPSIjZmZmIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBkeT0iMC4zZW0iPk5vIEltYWdlPC90ZXh0Pjwvc3ZnPg=='
+                return `
+                    <div class="card">
+                        <img class="card-img" src="${imageUrl}" alt="${state.name}" onerror="this.src='data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMzAwIiBoZWlnaHQ9IjE4MCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48cmVjdCB3aWR0aD0iMzAwIiBoZWlnaHQ9IjE4MCIgZmlsbD0iI2NjYyIvPjx0ZXh0IHg9IjUwJSIgeT0iNTAlIiBmb250LXNpemU9IjE0IiBmaWxsPSIjZmZmIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBkeT0iMC4zZW0iPk5vIEltYWdlPC90ZXh0Pjwvc3ZnPg=='">
+                        <div class="card-body">
+                            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">
+                                <span style="font-size:0.65rem; color:var(--accent); font-weight:bold;">${state.region.toUpperCase()}</span>
+                                ${bookingLabel}
+                            </div>
+                            <h3 style="margin:5px 0;">${state.name}</h3>
+                            <p style="font-size:0.78rem; color:#666; margin: 4px 0;">${state.desc}</p>
+                            <p style="margin:6px 0; font-weight:600; color:#2c3e50;">${hostTag} • ${state.hostName} • ⭐ ${state.hostRating} (${state.reviewCount} reviews)</p>
+                            <p style="margin:6px 0; color:#27ae60; font-weight:bold;">Base Price: ₹${state.price} | ⭐ ${state.rating}</p>
+                            <p style="margin:2px 0; color:#555; font-size:0.85rem;">Package Price Range: ₹${Math.round(state.price * packageOptions[0].multiplier)} to ₹${Math.round(state.price * packageOptions[packageOptions.length-1].multiplier)} (Budget to Premium)</p>
+                            <div style="display:flex; align-items:center; justify-content:space-between; gap:8px;">
+                                <button style="flex:1; padding:8px; background:var(--primary); color:white; border:none; border-radius:100px; cursor:pointer;" onclick="openModal(${s.id})">View Package</button>
+                                <button style="width:40px; height:40px; border-radius:50%; border:none; background:${isFav ? '#e74c3c' : '#ddd'}; color:white; cursor:pointer;" onclick="event.stopPropagation(); toggleFavorite(${s.id});">${isFav ? '♥' : '♡'}</button>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function filterAndRender() {
+            const query = document.getElementById('stateSearch').value.trim().toLowerCase();
+            let filtered = allStates;
+
+            if (activeRegion !== 'All') {
+                filtered = filtered.filter(s => s.region.toLowerCase() === activeRegion.toLowerCase());
+            }
+
+            if (query) {
+                filtered = filtered.filter(s => s.name.toLowerCase().includes(query));
+            }
+
+            filtered = filtered.filter(s => s.price >= minPrice && s.price <= maxPrice && s.rating >= minRating);
+
+            if (activeTravelType !== 'All') {
+                filtered = filtered.filter(s => Array.isArray(s.travelTypes) && s.travelTypes.includes(activeTravelType));
+            }
+
+            if (minBeds > 0) {
+                filtered = filtered.filter(s => s.beds >= minBeds);
+            }
+
+            if (minRooms > 0) {
+                filtered = filtered.filter(s => s.rooms >= minRooms);
+            }
+
+            if (selectedAmenities.length > 0) {
+                filtered = filtered.filter(s => selectedAmenities.every(amenity => s.amenities && s.amenities.includes(amenity)));
+            }
+
+            if (showFavoritesOnly) {
+                filtered = filtered.filter(s => favorites.includes(s.id));
+            }
+
+            applySortToList(filtered);
+            render(filtered);
+
+            document.getElementById('price-filter-display').innerText = `Price: ₹${minPrice} - ₹${maxPrice}`;
+        }
+
+        function applySortToList(list) {
+            switch (sortOption) {
+                case 'priceAsc':
+                    list.sort((a, b) => a.price - b.price);
+                    break;
+                case 'priceDesc':
+                    list.sort((a, b) => b.price - a.price);
+                    break;
+                case 'ratingDesc':
+                    list.sort((a, b) => b.rating - a.rating);
+                    break;
+                case 'nameAsc':
+                    list.sort((a, b) => a.name.localeCompare(b.name));
+                    break;
+            }
+        }
+
+        function applySort() {
+            sortOption = document.getElementById('sortOptions').value;
+            filterAndRender();
+        }
+
+        function setPriceFilter() {
+            minPrice = Number(document.getElementById('minPrice').value) || 0;
+            maxPrice = Number(document.getElementById('maxPrice').value) || 100000;
+            if (minPrice > maxPrice) {
+                [minPrice, maxPrice] = [maxPrice, minPrice];
+                document.getElementById('minPrice').value = minPrice;
+                document.getElementById('maxPrice').value = maxPrice;
+            }
+            filterAndRender();
+        }
+
+        function setRatingFilter() {
+            minRating = Number(document.getElementById('ratingFilter').value) || 0;
+            filterAndRender();
+        }
+
+        function setTravelType() {
+            activeTravelType = document.getElementById('travelType').value;
+            filterAndRender();
+        }
+
+        function setAmenitiesFilter() {
+            const select = document.getElementById('amenitiesFilter');
+            selectedAmenities = Array.from(select.selectedOptions).map(option => option.value);
+            filterAndRender();
+        }
+
+        function setBedsFilter() {
+            minBeds = Number(document.getElementById('bedsFilter').value);
+            filterAndRender();
+        }
+
+        function setRoomsFilter() {
+            minRooms = Number(document.getElementById('roomsFilter').value);
+            filterAndRender();
+        }
+
+        function toggleFavoritesOnly() {
+            showFavoritesOnly = !showFavoritesOnly;
+            const btn = document.getElementById('fav-toggle');
+            btn.style.background = showFavoritesOnly ? '#e74c3c' : 'white';
+            btn.style.color = showFavoritesOnly ? 'white' : '#e67e22';
+            filterAndRender();
+        }
+
+        function searchStates() {
+            filterAndRender();
+        }
+
+        function filterByRegion(region, btn) {
+            activeRegion = region;
+            document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+            if (btn) btn.classList.add('active');
+            filterAndRender();
+        }
+
+        function openModal(id) {
+            const s = allStates.find(x => x.id === id);
+            if (!s) {
+                alert('Package not found. Please refresh and try again.');
+                return;
+            }
+            const state = prepareState(s);
+            const content = document.getElementById('modal-data');
+
+            content.innerHTML = `
+                <img src="${state.img}" class="modal-banner" alt="${state.name}" onerror="this.src='data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iODUwIiBoZWlnaHQ9IjMwMCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48cmVjdCB3aWR0aD0iODUwIiBoZWlnaHQ9IjMwMCIgZmlsbD0iI2NjYyIvPjx0ZXh0IHg9IjUwJSIgeT0iNTAlIiBmb250LXNpemU9IjI0IiBmaWxsPSIjZmZmIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBkeT0iMC4zZW0iPk5vIEltYWdlPC90ZXh0Pjwvc3ZnPg=='" />
+                <div class="modal-body">
+                    <div style="display:flex; justify-content:space-between; align-items:start;">
+                        <div>
+                            <h2 style="margin:0 0 5px 0; color:var(--primary);">${state.name}</h2>
+                            <p style="margin:0; color:#666; font-size:0.9rem;">📍 ${state.region} Region</p>
+                        </div>
+                        <div style="text-align:right;">
+                            <div style="font-size:1.5rem; font-weight:bold; color:var(--accent);">₹${state.price}</div>
+                            <div style="color:#FFB800;">⭐ ${state.rating}/5</div>
+                        </div>
+                    </div>
+                    
+                    <div style="background:#f0f0f0; padding:12px; border-radius:8px; margin:15px 0;">
+                        <strong style="color:var(--primary);">🏠 HOST INFORMATION</strong><br>
+                        <div style="display:flex; align-items:center; margin-top:8px;">
+                            <div style="margin-right:10px; font-size:2rem;">👤</div>
+                            <div>
+                                <strong>${state.hostName}</strong> ${state.isSuperhost ? '<span style="color:#16a085; font-size:0.8rem; font-weight:bold;">Superhost</span>' : ''}<br>
+                                <span style="color:#666;">⭐ ${state.hostRating}/5.0 · ${state.reviewCount} reviews</span><br>
+                                <button onclick="contactHost('${state.hostPhone || '9876543210'}', '${state.name}')" style="background:#2980b9; color:white; border:none; padding:5px 10px; border-radius:5px; cursor:pointer; margin-top:3px;">📞 Contact Host</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div style="background:#faf9f7; padding:12px; border-radius:8px; margin:15px 0;">
+                        <strong style="color:var(--primary);">🔖 BOOKING TYPE: ${state.bookingType.toUpperCase()}</strong><br>
+                        <span style="color:#666; font-size:0.9rem;">${state.bookingType === 'instant' ? '✅ Book immediately' : '⏳ Host will confirm'}</span>
+                    </div>
+
+                    <h3 style="color:var(--primary); margin-top:15px;">🛏️ ACCOMMODATION</h3>
+                    <div class="info-box">
+                        <div class="info-pill"><strong>🛏️ Beds:</strong><br>${state.beds}</div>
+                        <div class="info-pill"><strong>🚪 Rooms:</strong><br>${state.rooms}</div>
+                        <div class="info-pill"><strong>🕒 Best Time:</strong><br>${state.time}</div>
+                        <div class="info-pill"><strong>🎭 Culture:</strong><br>${state.culture}</div>
+                    </div>
+
+                    <h3 style="color:var(--primary); margin-top:15px;">✨ AMENITIES</h3>
+                    <div style="display:grid; grid-template-columns: repeat(3, 1fr); gap:8px;">
+                        ${state.amenities.map(a => `<div style="background:#e8f5e9; padding:8px; border-radius:6px; text-align:center; font-size:0.9rem;">✓ ${a}</div>`).join('')}
+                    </div>
+
+                    <h3 style="color:var(--primary); margin-top:15px;">🍽️ FOOD OPTIONS</h3>
+                    <div style="display:flex; flex-wrap:wrap; gap:8px;">
+                        ${state.foodOptions.map(f => `<span style="background:#fff3e0; padding:6px 12px; border-radius:20px; font-size:0.9rem;">🍜 ${f}</span>`).join('')}
+                    </div>
+
+                    <h3 style="color:var(--primary); margin-top:15px;">🚗 AVAILABLE VEHICLES</h3>
+                    <div style="display:flex; flex-wrap:wrap; gap:8px;">
+                        ${state.vehicles.map(v => `<span style="background:#e3f2fd; padding:6px 12px; border-radius:20px; font-size:0.9rem;">🚗 ${v}</span>`).join('')}
+                    </div>
+
+                    <h3 style="color:var(--primary); margin-top:15px;">📋 BOOKING DETAILS</h3>
+                    <div style="display:grid; grid-template-columns: repeat(2, 1fr); gap:10px;">
+                        <label style="font-weight:bold;">Check-in<br><input type="date" id="modalCheckIn" style="width:100%; padding:8px; border:1px solid #ccc; border-radius:8px;"/></label>
+                        <label style="font-weight:bold;">Check-out<br><input type="date" id="modalCheckOut" style="width:100%; padding:8px; border:1px solid #ccc; border-radius:8px;"/></label>
+                        <label style="font-weight:bold;">Guests<br><input type="number" id="modalGuests" min="1" max="20" value="1" style="width:100%; padding:8px; border:1px solid #ccc; border-radius:8px;"/></label>
+                        <label style="font-weight:bold;">Rooms Needed<br><input type="number" id="modalRoomsNeeded" min="1" max="10" value="1" style="width:100%; padding:8px; border:1px solid #ccc; border-radius:8px;"/></label>
+                    </div>
+                    <h3 style="color:var(--primary); margin-top:15px;">🏷️ Select Package Tier</h3>
+                    <select id="modalPackageTier" onchange="updatePackageCost(${state.price})" style="width:100%; padding:8px; border:1px solid #ccc; border-radius:8px;">
+                        ${state.packageOptions.map(pack => `<option value="${pack.name}" data-multiplier="${pack.multiplier}">${pack.name} - ₹${Math.round(state.price * pack.multiplier)} (${pack.subtitle})</option>`).join('')}
+                    </select>
+                    <div id="package-cost-summary" style="margin-top:8px; color:#2c3e50; font-size:0.95rem;"></div>
+
+                    <h3 style="color:var(--primary); margin-top:15px;">💳 PAYMENT METHOD</h3>
+                    <select id="modalPaymentMethod" onchange="renderPaymentDetails()" style="width:100%; padding:10px; border:1px solid #ccc; border-radius:8px;">
+                        <option value="UPI">UPI / Paytm / PhonePe</option>
+                        <option value="Card">Card</option>
+                        <option value="Cash">Cash on Arrival</option>
+                        <option value="QR">QR Wallet</option>
+                    </select>
+                    <div id="modalPaymentDetails" style="margin-top:10px;"></div>
+
+                    <div style="background:#f9f9f9; border-left:3px solid #f39c12; padding:10px; margin-top:10px; border-radius:8px; font-size:0.9rem; color:#444;">
+                        <strong>Note:</strong> Booking will be saved as pending. Admin approval required for final confirmation. Cancellation policy and refund details are attached.
+                    </div>
+
+                    <h3 style="color:var(--primary); margin-top:15px;">📜 HOUSE RULES</h3>
+                    <ul style="margin:10px 0; padding-left:20px; color:#666; font-size:0.95rem;">
+                        ${state.houseRules.map(r => `<li>${r}</li>`).join('')}
+                    </ul>
+
+                    <h3 style="color:var(--primary); margin-top:15px;">💰 CANCELLATION POLICY</h3>
+                    <div style="background:#fff3cd; padding:12px; border-radius:8px; color:#856404; font-size:0.95rem;">
+                        ${state.cancellation}
+                    </div>
+
+                    <h3 style="color:var(--primary); margin-top:15px;">🌟 GUEST REVIEWS</h3>
+                    <div style="background:#f4f6f8; padding:12px; border-radius:8px; border:1px solid #dee2e6;">
+                        <p style="margin:2px 0;"><strong>Average rating:</strong> ⭐ ${state.rating} (${state.reviewCount} reviews)</p>
+                        <p style="margin:2px 0; color:#555;">“Great place, clean rooms, fantastic host support!”</p>
+                        <p style="margin:2px 0; color:#555;">“Very responsive host. Highly recommended for families.”</p>
+                    </div>
+
+                    <h3 style="color:var(--primary); margin-top:15px;">📍 TOP ATTRACTIONS</h3>
+                    <div style="display:grid; grid-template-columns: 1fr 1fr; gap:10px;">
+                        ${state.spots.map(spot => `
+                            <div style="background:#f9f9f9; padding:10px; border-radius:8px; border-left:3px solid var(--accent);">
+                                <strong>${spot}</strong>
+                                <a href="https://www.google.com/maps/search/${encodeURIComponent(spot + ' ' + state.name)}" target="_blank" class="map-link">📍 View on Map</a>
+                            </div>
+                        `).join('')}
+                    </div>
+
+                    <h3 style="color:var(--primary); margin-top:15px;">💬 MESSAGE HOST</h3>
+                    <div style="background:#f5f5f5; padding:12px; border-radius:8px;">
+                        <textarea id="messageText" placeholder="Ask the host a question..." style="width:100%; height:80px; padding:10px; border:1px solid #ccc; border-radius:6px; font-family:Arial; resize:vertical;"></textarea>
+                        <button onclick="sendMessage(${state.id}, '${state.hostName}')" style="background:var(--accent); color:white; border:none; padding:8px 15px; border-radius:5px; cursor:pointer; margin-top:8px; width:100%;">Send Message</button>
+                    </div>
+
+                    <div style="margin-top:15px; padding:15px; background:white; border-radius:8px; border:2px solid var(--accent);">
+                        <h4 style="margin:0 0 10px 0; color:var(--primary);">Total: <span style="font-size:1.3rem; color:var(--success);">₹${state.price}</span></h4>
+                        <button class="btn-book" onclick="confirmBooking(${state.id})" style="width:100%; padding:12px; margin-bottom:8px;">🎫 Book Now</button>
+                        <button class="btn-book" onclick="addToCart(${state.id})" style="width:100%; padding:12px; background:var(--accent); margin-bottom:8px;">🛒 Add to Cart</button>
+                        <button class="btn-close" onclick="closeModal()">Close</button>
+                    </div>
+                </div>
+            `;
+
+            document.getElementById('modal-overlay').style.display = 'flex';
+            document.body.style.overflow = 'hidden';
+            document.addEventListener('keydown', handleEscape);
+
+            const methodSelect = document.getElementById('modalPaymentMethod');
+            if (methodSelect) {
+                methodSelect.addEventListener('change', renderPaymentDetails);
+                renderPaymentDetails();
+            }
+
+            const packageSelect = document.getElementById('modalPackageTier');
+            if (packageSelect) {
+                packageSelect.addEventListener('change', () => updatePackageCost(s.price));
+                updatePackageCost(s.price);
+            }
+        }
+
+        function renderPaymentDetails() {
+            const detailsContainer = document.getElementById('modalPaymentDetails');
+            const method = document.getElementById('modalPaymentMethod')?.value || 'UPI';
+            if (!detailsContainer) return;
+
+            if (method === 'Card') {
+                detailsContainer.innerHTML = `
+                    <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:10px;">
+                        <input id="modalCardNumber" type="text" placeholder="Card number (16 digits)" maxlength="16" style="padding:8px; border:1px solid #ccc; border-radius:8px;" />
+                        <input id="modalCardExpiry" type="text" placeholder="MM/YY" maxlength="5" style="padding:8px; border:1px solid #ccc; border-radius:8px;" />
+                        <input id="modalCardCVC" type="text" placeholder="CVC" maxlength="4" style="padding:8px; border:1px solid #ccc; border-radius:8px;" />
+                        <input id="modalCardHolder" type="text" placeholder="Cardholder name" style="padding:8px; border:1px solid #ccc; border-radius:8px;" />
+                    </div>
+                `;
+            } else if (method === 'UPI') {
+                detailsContainer.innerHTML = `
+                    <input id="modalUPI" type="text" placeholder="UPI ID (e.g. user@bank)" style="width:100%; padding:8px; border:1px solid #ccc; border-radius:8px; margin-top:10px;" />
+                `;
+            } else if (method === 'QR') {
+                detailsContainer.innerHTML = `
+                    <div style="margin-top:10px; padding:10px; border:1px solid #d6eaf8; border-radius:8px; background:#eaf6ff;">
+                        <p style="margin:0; color:#2f80ed;">Scan this QR in your wallet to pay:</p>
+                        <div style="margin-top:8px; font-weight:bold;">GO-TRAVEL-QR-2026</div>
+                    </div>
+                `;
+            } else {
+                detailsContainer.innerHTML = `<small style="color:#555;">Cash payment is accepted at arrival.</small>`;
+            }
+        }
+
+        function updatePackageCost(basePrice) {
+            const tier = document.getElementById('modalPackageTier')?.value;
+            const option = document.querySelector('#modalPackageTier option:checked');
+            const multiplier = Number(option?.dataset?.multiplier || 1);
+            const summary = document.getElementById('package-cost-summary');
+            if (!summary) return;
+            const packageTotal = Math.round(basePrice * multiplier);
+            summary.innerText = `⭐ Selected package: ${tier} | Total per night: ₹${packageTotal}`;
+        }
+
+        function contactHost(phone, destination) {
+            alert(`📞 Call Host for ${destination}\n\nPhone: ${phone}\n\nOr use the message form below to send a query first!`);
+        }
+
+        function sendMessage(stateId, hostName) {
+            const message = document.getElementById('messageText').value.trim();
+            if (!message) {
+                alert('Please write a message first!');
+                return;
+            }
+            
+            if (!messages[stateId]) messages[stateId] = [];
+            messages[stateId].push({
+                date: new Date().toLocaleString(),
+                message: message,
+                read: false
+            });
+            
+            localStorage.setItem('gotravel-messages', JSON.stringify(messages));
+            alert(`✅ Message sent to ${hostName}!`);
+            document.getElementById('messageText').value = '';
+        }
+
+        function logUserAction(action, details) {
+            const user = localStorage.getItem('gotravel-user') || 'Guest';
+            const log = JSON.parse(localStorage.getItem('gotravel-activity-log') || '[]');
+            log.push({
+                date: new Date().toISOString(),
+                user,
+                action,
+                details
+            });
+            localStorage.setItem('gotravel-activity-log', JSON.stringify(log));
+        }
+
+        function addToCart(id) {
+            if (!cart.includes(id)) {
+                cart.push(id);
+                updateCartCount();
+                alert('Added to cart successfully.');
+                logUserAction('Added to cart', `State ID ${id}`);
+            } else {
+                alert('You already added this state to cart.');
+            }
+        }
+
+        function confirmBooking(id) {
+            const checkIn = document.getElementById('modalCheckIn').value;
+            const checkOut = document.getElementById('modalCheckOut').value;
+            const guests = Number(document.getElementById('modalGuests').value);
+            const rooms = Number(document.getElementById('modalRoomsNeeded').value);
+            const paymentMethod = document.getElementById('modalPaymentMethod')?.value || 'UPI';
+            const state = allStates.find(s => s.id === id);
+
+            if (!checkIn || !checkOut || guests < 1 || rooms < 1) {
+                alert('Please fill in all booking details!');
+                return;
+            }
+
+            if (new Date(checkIn) >= new Date(checkOut)) {
+                alert('Check-out date must be after check-in date!');
+                return;
+            }
+
+            const days = Math.ceil((new Date(checkOut) - new Date(checkIn)) / (1000 * 60 * 60 * 24));
+            const packageTier = document.getElementById('modalPackageTier')?.value || 'Standard';
+            const selectedPackage = state.packageOptions.find(p => p.name === packageTier) || state.packageOptions[1];
+            const packageMultiplier = selectedPackage ? selectedPackage.multiplier : 1;
+            const basePrice = Math.round(state.price * packageMultiplier * days * rooms);
+            const serviceFee = Number((basePrice * 0.05).toFixed(2));
+            const tax = Number((basePrice * 0.18).toFixed(2));
+            const totalPrice = Number((basePrice + serviceFee + tax).toFixed(2));
+
+            // payment method checks
+            let paymentStatus = 'Pending';
+            let paymentDetails = '';
+
+            const upi = document.getElementById('modalUPI')?.value?.trim();
+            const cardNumber = document.getElementById('modalCardNumber')?.value?.trim();
+            const cardExpiry = document.getElementById('modalCardExpiry')?.value?.trim();
+            const cardCVC = document.getElementById('modalCardCVC')?.value?.trim();
+
+            if (paymentMethod === 'UPI') {
+                if (!upi || !upi.includes('@')) {
+                    alert('Provide a valid UPI ID to proceed.');
+                    return;
+                }
+                paymentDetails = upi;
+            } else if (paymentMethod === 'Card') {
+                if (!cardNumber || cardNumber.length !== 16 || !/^[0-9]+$/.test(cardNumber) || !cardExpiry || !/^(0[1-9]|1[0-2])\/[0-9]{2}$/.test(cardExpiry) || !cardCVC || cardCVC.length < 3) {
+                    alert('Please fill valid card details.');
+                    return;
+                }
+                paymentDetails = `**** **** **** ${cardNumber.slice(12)} (exp ${cardExpiry})`;
+            } else if (paymentMethod === 'QR') {
+                paymentDetails = 'QR payment token GO-TRAVEL-QR-2026';
+            } else {
+                paymentDetails = 'Pay at destination';
+                paymentStatus = 'Delayed';
+            }
+
+            // simulate payment outcome for card (simplified): even last digit = success
+            if (paymentMethod === 'Card') {
+                const lastDigit = Number(cardNumber.slice(-1));
+                if (isNaN(lastDigit) || lastDigit % 2 !== 0) {
+                    alert('Card payment failed during authorization. Please try again with another card.');
+                    return;
+                }
+                paymentStatus = 'Paid';
+            } else if (paymentMethod === 'UPI' || paymentMethod === 'QR') {
+                paymentStatus = 'Paid';
+            }
+
+            const bookings = JSON.parse(localStorage.getItem('gotravel-bookings') || '[]');
+            const user = localStorage.getItem('gotravel-user') || 'Guest';
+
+            const booking = {
+                id: bookings.length + 1,
+                user,
+                state: state.name,
+                checkIn,
+                checkOut,
+                guests,
+                rooms,
+                nights: days,
+                basePrice,
+                packageTier,
+                packageMultiplier,
+                packageDescription: selectedPackage.subtitle,
+                serviceFee,
+                tax,
+                totalPrice,
+                paymentMethod,
+                paymentDetails,
+                paymentStatus,
+                date: new Date().toISOString(),
+                status: 'Pending',
+                refundStatus: 'Not requested',
+                cancellationPolicy: state.cancellation || 'Full refund if cancelled 5 days before check-in.'
+            };
+
+            bookings.push(booking);
+            localStorage.setItem('gotravel-bookings', JSON.stringify(bookings));
+            bookingHistory = bookings;
+            localStorage.setItem('gotravel-bookings', JSON.stringify(bookingHistory));
+
+            const users = JSON.parse(localStorage.getItem('gotravel-users') || '[]');
+            if (user && !users.includes(user)) {
+                users.push(user);
+                localStorage.setItem('gotravel-users', JSON.stringify(users));
+            }
+
+            logUserAction('Booking requested', `${state.name} (${checkIn} to ${checkOut}) via ${paymentMethod} (${packageTier})`);
+            alert(`✅ Booking Requested!\n\n🏨 ${state.name}\n📅 ${checkIn} to ${checkOut}\n👥 ${guests} guests · ${rooms} rooms · ${days} nights\n🏷️ Package: ${packageTier} (${selectedPackage.subtitle})\n💵 Total cost: ₹${totalPrice} (Base ₹${basePrice} + Fee ₹${serviceFee} + Tax ₹${tax})\n💳 Payment: ${paymentMethod} (${paymentStatus})\n\nStatus: Pending admin approval.`);
+
+            closeModal();
+            renderProfile();
+        }
+
+        function openCart() {
+            const content = document.getElementById('modal-data');
+            if (cart.length === 0) {
+                content.innerHTML = '<div class="modal-body"><h2 style="color:var(--primary);">Your Cart</h2><p class="cart-empty">Your cart is empty. Add packages to continue.</p><button class="btn-close" onclick="closeModal()">Close</button></div>';
+            } else {
+                const cartStates = cart.map(id => allStates.find(s => s.id === id)).filter(Boolean);
+                const itemsHTML = cartStates.map(state => `
+                    <div class="cart-item">
+                        <div>
+                            <strong>${state.name}</strong> <small>(${state.region})</small><br>
+                            ₹${state.price} | ⭐ ${state.rating}
+                        </div>
+                        <button style="background:#e74c3c;color:white;border:none;padding:5px 10px;border-radius:5px;" onclick="removeFromCart(${state.id})">Remove</button>
+                    </div>
+                `).join('');
+                const total = cartStates.reduce((sum, s) => sum + s.price, 0);
+                content.innerHTML = `
+                    <div class="modal-body">
+                        <h2 style="margin-top:0; color:var(--primary);">Your Cart (${cartStates.length})</h2>
+                        ${itemsHTML}
+                        <div style="padding:15px; font-weight:bold; text-align:right;">Total: ₹${total}</div>
+                        <button class="btn-book" onclick="checkout()">Checkout</button>
+                        <button class="btn-close" onclick="closeModal()">Close</button>
+                    </div>
+                `;
+            }
+            document.getElementById('modal-overlay').style.display = 'flex';
+            document.body.style.overflow = 'hidden';
+            document.addEventListener('keydown', handleEscape);
+        }
+
+        function removeFromCart(id) {
+            cart = cart.filter(v => v !== id);
+            updateCartCount();
+            openCart();
+        }
+
+        function checkout() {
+            if (cart.length === 0) {
+                alert('Cart is empty. Please add packages first.');
+                return;
+            }
+            const cartStates = cart.map(id => allStates.find(s => s.id === id)).filter(Boolean);
+            const total = cartStates.reduce((sum, s) => sum + s.price, 0);
+            
+            cartStates.forEach(state => {
+                const now = new Date();
+                const booking = {
+                    id: bookingHistory.length + 1,
+                    user: localStorage.getItem('gotravel-user') || 'Guest',
+                    state: state.name,
+                    checkIn: now.toISOString().split('T')[0],
+                    checkOut: new Date(now.getTime() + 24 * 60 * 60 * 1000).toISOString().split('T')[0],
+                    guests: 1,
+                    rooms: 1,
+                    nights: 1,
+                    basePrice: state.price,
+                    serviceFee: Number((state.price * 0.05).toFixed(2)),
+                    tax: Number((state.price * 0.18).toFixed(2)),
+                    totalPrice: Number((state.price * 1.23).toFixed(2)),
+                    paymentMethod: 'Card',
+                    paymentStatus: 'Paid',
+                    paymentDetails: 'Quick checkout card',
+                    date: new Date().toISOString(),
+                    status: 'Pending',
+                    refundStatus: 'Not requested',
+                    cancellationPolicy: state.cancellation || 'Standard: full refund 7 days prior'
+                };
+                bookingHistory.push(booking);
+            });
+            localStorage.setItem('gotravel-bookings', JSON.stringify(bookingHistory));
+            
+            alert(`✅ Checkout complete!\n\nTotal Amount: ₹${total}\nAll bookings placed as pending for admin approval.\n\nThank you for booking with GoTravel!`);
+            cart = [];
+            updateCartCount();
+            closeModal();
+        }
+
+        function logout() {
+            localStorage.removeItem('gotravel-user');
+            localStorage.removeItem('gotravel-admin');
+            localStorage.removeItem('gotravel-cart');
+            localStorage.removeItem('gotravel-favorites');
+            document.getElementById('admin-tab').style.display = 'none';
+            document.getElementById('login-btn').style.display = 'inline-block';
+            document.getElementById('logout-btn').style.display = 'none';
+            location.reload();
+        }
+
+        function updateAuthUI() {
+            const user = localStorage.getItem('gotravel-user');
+            const loginBtn = document.getElementById('login-btn');
+            const logoutBtn = document.getElementById('logout-btn');
+            
+            if (user) {
+                loginBtn.style.display = 'none';
+                logoutBtn.style.display = 'inline-block';
+            } else {
+                loginBtn.style.display = 'inline-block';
+                logoutBtn.style.display = 'none';
+            }
+        }
+
+        function showNearbyResorts(stateName) {
+            const nearby = resorts.filter(r => r.state === stateName);
+            const content = document.getElementById('modal-data');
+
+            if (!nearby.length) {
+                content.innerHTML = `<div class="modal-body"><h2 style="color:var(--primary);">Nearby Resorts near ${stateName}</h2><p class="cart-empty">No resorts found for this destination yet.</p><button class="btn-close" onclick="closeModal()">Close</button></div>`;
+            } else {
+                const list = nearby.map(r => `
+                    <div class="cart-item">
+                        <div>
+                            <strong>${r.name}</strong> · ${r.type}<br>
+                            ${r.location} · ⭐ ${r.rating}
+                        </div>
+                        <a href="${r.link}" target="_blank" style="background:#2980b9;color:white;padding:6px 10px;border-radius:6px;text-decoration:none;">View</a>
+                    </div>
+                `).join('');
+
+                content.innerHTML = `
+                    <div class="modal-body">
+                        <h2 style="color:var(--primary);">Nearby Resorts near ${stateName}</h2>
+                        ${list}
+                        <button class="btn-close" onclick="closeModal()">Close</button>
+                    </div>
+                `;
+            }
+
+            document.getElementById('modal-overlay').style.display = 'flex';
+            document.body.style.overflow = 'hidden';
+            document.addEventListener('keydown', handleEscape);
+        }
+
+        function closeModal() {
+            document.getElementById('modal-overlay').style.display = 'none';
+            document.body.style.overflow = 'auto';
+            document.removeEventListener('keydown', handleEscape);
+        }
+
+        function handleEscape(event) {
+            if (event.key === 'Escape') closeModal();
+        }
+
+        function renderFavorites() {
+            filterAndRender();
+        }
+
+        function switchTab(tabName) {
+            document.getElementById('home-view').style.display = tabName === 'home' ? 'block' : 'none';
+            document.getElementById('wishlist-view').style.display = tabName === 'wishlist' ? 'block' : 'none';
+            document.getElementById('itinerary-view').style.display = tabName === 'itinerary' ? 'block' : 'none';
+            document.getElementById('profile-view').style.display = tabName === 'profile' ? 'block' : 'none';
+            document.getElementById('admin-view').style.display = tabName === 'admin' ? 'block' : 'none';
+
+            document.getElementById('tab-home').style.background = tabName === 'home' ? '#fff' : 'transparent';
+            document.getElementById('tab-home').style.color = tabName === 'home' ? '#2c3e50' : 'white';
+            document.getElementById('tab-wishlist').style.background = tabName === 'wishlist' ? '#fff' : 'transparent';
+            document.getElementById('tab-wishlist').style.color = tabName === 'wishlist' ? '#2c3e50' : 'white';
+            document.getElementById('tab-itinerary').style.background = tabName === 'itinerary' ? '#fff' : 'transparent';
+            document.getElementById('tab-itinerary').style.color = tabName === 'itinerary' ? '#2c3e50' : 'white';
+            document.getElementById('tab-profile').style.background = tabName === 'profile' ? '#fff' : 'transparent';
+            document.getElementById('tab-profile').style.color = tabName === 'profile' ? '#2c3e50' : 'white';
+            document.getElementById('admin-tab').style.background = tabName === 'admin' ? '#fff' : 'transparent';
+            document.getElementById('admin-tab').style.color = tabName === 'admin' ? '#2c3e50' : 'white';
+
+            if (tabName === 'wishlist') renderWishlist();
+            if (tabName === 'itinerary') renderItinerary();
+            if (tabName === 'profile') renderProfile();
+            if (tabName === 'admin') { 
+                switchAdminView('stats');
+                generateAdminStats();
+            }
+        }
+
+        function renderWishlist() {
+            const favStates = allStates.filter(s => favorites.includes(s.id));
+            const container = document.getElementById('wishlist-container');
+            if (favStates.length === 0) {
+                container.innerHTML = '<p style="color:#999; font-size:1.1rem; padding:20px;">No favorites yet. Add some states to your wishlist!</p>';
+            } else {
+                container.innerHTML = favStates.map(s => {
+                    const state = prepareState(s);
+                    const imageUrl = state.img || state.image || 'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMzAwIiBoZWlnaHQ9IjE4MCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48cmVjdCB3aWR0aD0iMzAwIiBoZWlnaHQ9IjE4MCIgZmlsbD0iI2NjYyIvPjx0ZXh0IHg9IjUwJSIgeT0iNTAlIiBmb250LXNpemU9IjE0IiBmaWxsPSIjZmZmIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBkeT0iMC4zZW0iPk5vIEltYWdlPC90ZXh0Pjwvc3ZnPg=='
+                    return `
+                        <div class="card">
+                            <img class="card-img" src="${imageUrl}" alt="${state.name}" onerror="this.src='data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMzAwIiBoZWlnaHQ9IjE4MCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48cmVjdCB3aWR0aD0iMzAwIiBoZWlnaHQ9IjE4MCIgZmlsbD0iI2NjYyIvPjx0ZXh0IHg9IjUwJSIgeT0iNTAlIiBmb250LXNpemU9IjE0IiBmaWxsPSIjZmZmIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBkeT0iMC4zZW0iPk5vIEltYWdlPC90ZXh0Pjwvc3ZnPg=='">
+                            <div class="card-body">
+                                <span style="font-size:0.7rem; color:var(--accent); font-weight:bold;">${state.region.toUpperCase()}</span>
+                                <h3 style="margin:5px 0;">${state.name}</h3>
+                                <p style="font-size:0.85rem; color:#666;">${state.desc}</p>
+                                <p style="margin:6px 0; color:#27ae60; font-weight:bold;">₹${state.price} | ⭐ ${state.rating}</p>
+                                <button style="width:100%; padding:8px; background:var(--primary); color:white; border:none; border-radius:100px; cursor:pointer;" onclick="openModal(${state.id})">Book Now</button>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+            }
+        }
+
+        function renderItinerary() {
+            const cartStates = cart.map(id => allStates.find(s => s.id === id)).filter(Boolean);
+            const container = document.getElementById('itinerary-container');
+            if (cartStates.length === 0) {
+                container.innerHTML = '<p style="color:#999;">No trips planned yet. Add states to your itinerary!</p>';
+            } else {
+                const total = cartStates.reduce((sum, s) => sum + s.price, 0);
+                const list = cartStates.map((s, idx) => `
+                    <div style="background:white; padding:15px; margin:10px 0; border-radius:8px; border-left:4px solid var(--accent);">
+                        <h4>${idx + 1}. ${s.name}</h4>
+                        <p>📍 Region: ${s.region} | 💰 ₹${s.price} | ⭐ ${s.rating}</p>
+                        <p>🎯 Travel Types: ${s.travelTypes ? s.travelTypes.join(', ') : 'N/A'}</p>
+                        <button style="background:#e74c3c; color:white; padding:6px 12px; border:none; border-radius:6px; cursor:pointer;" onclick="removeFromCart(${s.id}); renderItinerary();">Remove</button>
+                    </div>
+                `).join('');
+                container.innerHTML = `<div>${list}<div style="background:var(--accent); color:white; padding:15px; margin-top:15px; border-radius:8px; font-weight:bold; text-align:right;">Total Trip Cost: ₹${total}</div></div>`;
+            }
+        }
+
+        function renderProfile() {
+            const user = localStorage.getItem('gotravel-user') || 'Guest';
+            const container = document.getElementById('profile-container');
+
+            const upcomingBookings = bookingHistory.filter(b => b.checkIn && new Date(b.checkIn) >= new Date());
+            const pastBookings = bookingHistory.filter(b => b.checkOut && new Date(b.checkOut) < new Date());
+            const pendingCount = bookingHistory.filter(b => b.status === 'Pending').length;
+            const confirmedCount = bookingHistory.filter(b => b.status === 'Confirmed').length;
+            const cancelledCount = bookingHistory.filter(b => b.status === 'Cancelled').length;
+            const refundedCount = bookingHistory.filter(b => b.status === 'Refunded').length;
+            const totalSpent = bookingHistory.reduce((sum, b) => sum + (b.status === 'Confirmed' ? Number(b.totalPrice || 0) : 0), 0);
+
+            const formatBookingCard = (b) => {
+                const statusClass = b.status === 'Confirmed' ? 'status-confirmed' : b.status === 'Rejected' ? 'status-rejected' : b.status === 'Refunded' ? 'status-refunded' : b.status === 'Cancelled' ? 'status-cancelled' : 'status-pending';
+                let actionButtons = '';
+
+                if (b.status === 'Pending') {
+                    actionButtons = `<button style="background:#e74c3c; color:white; border:none; padding:6px 10px; border-radius:6px; cursor:pointer; margin-top:6px;" onclick="updateBookingStatus(${b.id}, 'Cancelled')">Cancel Request</button>`;
+                } else if (b.status === 'Confirmed' && new Date(b.checkIn) > new Date()) {
+                    actionButtons = `<button style="background:#d35400; color:white; border:none; padding:6px 10px; border-radius:6px; cursor:pointer; margin-top:6px;" onclick="requestRefund(${b.id})">Request Refund</button>`;
+                } else if (b.status === 'Refund Requested') {
+                    actionButtons = '<span style="color:#e67e22; font-weight:bold;">Refund requested</span>';
+                }
+
+                const cancellationText = b.cancellationPolicy || 'Refund processed after admin approval. Contact support for issues.';
+                return `
+                <div style="background:white; padding:12px; margin:8px 0; border-radius:6px; border-left:4px solid #27ae60;">
+                    <strong>${b.state}</strong> · ${b.checkIn || 'N/A'} to ${b.checkOut || 'N/A'}<br>
+                    <strong>Guests:</strong> ${b.guests || 1} · <strong>Rooms:</strong> ${b.rooms || 1} · <strong>Nights:</strong> ${b.nights || '-'}<br>
+                    <strong>Amount:</strong> ₹${b.totalPrice || 0} (+ service ₹${b.serviceFee || 0}, tax ₹${b.tax || 0})<br>
+                    <strong>Payment:</strong> ${b.paymentMethod || 'N/A'} (${b.paymentStatus || 'Pending'})<br>
+                    <strong>Status:</strong> <span class="${statusClass}" style="font-weight:bold;">${b.status}</span><br>
+                    <strong>Refund Status:</strong> ${b.refundStatus || 'Not requested'}<br>
+                    <div style="font-size:0.9rem; margin-top:6px; border:1px solid #ddd; padding:8px; border-radius:5px; background:#f8faff;">Cancellation: ${cancellationText}</div>
+                    ${actionButtons}
+                </div>
+            `;
+            };
+
+            const upcomingHTML = upcomingBookings.length ? upcomingBookings.map(formatBookingCard).join('') : '<p style="color:#777;">No upcoming trips.</p>';
+            const pastHTML = pastBookings.length ? pastBookings.map(formatBookingCard).join('') : '<p style="color:#777;">No past trips yet.</p>';
+
+            container.innerHTML = `
+                <div style="background:white; padding:20px; border-radius:12px; margin-bottom:20px;">
+                    <h3>👤 User Dashboard</h3>
+                    <p><strong>Email:</strong> ${user}</p>
+                    <p><strong>Joined:</strong> ${new Date(localStorage.getItem('gotravel-joined') || Date.now()).toLocaleDateString()}</p>
+                    <p><strong>Total Bookings:</strong> ${bookingHistory.length}</p>
+                    <p><strong>Pending approvals:</strong> ${pendingCount} · <strong>Confirmed:</strong> ${confirmedCount} · <strong>Cancelled:</strong> ${cancelledCount} · <strong>Refunded:</strong> ${refundedCount}</p>
+                    <p><strong>Total Spent (confirmed):</strong> ₹${totalSpent.toLocaleString()}</p>
+                </div>
+                <div style="background:white; padding:20px; border-radius:12px; margin-bottom:20px;">
+                    <h3>🔜 Upcoming Trips</h3>
+                    ${upcomingHTML}
+                </div>
+                <div style="background:white; padding:20px; border-radius:12px; margin-bottom:20px;">
+                    <h3>🕙 Past Trips</h3>
+                    ${pastHTML}
+                </div>
+            `;
+        }
+
+        function updateBookingStatus(id, status) {
+            const bookings = JSON.parse(localStorage.getItem('gotravel-bookings') || '[]');
+            const booking = bookings.find(b => b.id === id);
+            if (!booking) return;
+            if (status === 'Cancelled') {
+                booking.status = 'Cancelled';
+                booking.refundStatus = 'Not requested';
+            }
+            localStorage.setItem('gotravel-bookings', JSON.stringify(bookings));
+            bookingHistory = bookings;
+            renderProfile();
+            logUserAction('CANCEL', `Booking #${id} status changed to ${status}`);
+        }
+
+        function requestRefund(id) {
+            const bookings = JSON.parse(localStorage.getItem('gotravel-bookings') || '[]');
+            const booking = bookings.find(b => b.id === id);
+            if (!booking || booking.status !== 'Confirmed') {
+                alert('Refund can be requested only for confirmed bookings.');
+                return;
+            }
+            booking.status = 'Refund Requested';
+            booking.refundStatus = 'Refund requested - pending admin approval';
+            localStorage.setItem('gotravel-bookings', JSON.stringify(bookings));
+            bookingHistory = bookings;
+            renderProfile();
+            logUserAction('REFUND_REQUEST', `Booking #${id} refund requested`);
+            alert('Refund requested successfully. Admin will process soon.');
+        }
+
+
+        function renderFavorites() {
+            filterAndRender();
+        }
+
+        init();
+    </script>
+</body>
+</html>

@@ -1,0 +1,8 @@
+[
+  { "id": 1, "stateId": 1, "author": "Raj Kumar", "rating": 5, "title": "Amazing experience!", "comment": "Tirupati visit was incredible. The temple experience was spiritual and rejuvenating." },
+  { "id": 2, "stateId": 2, "author": "Priya Singh", "rating": 4.5, "title": "Worth every penny", "comment": "Tawang monastery was breathtaking. Best adventure trip ever!" },
+  { "id": 3, "stateId": 12, "author": "Amit Patel", "rating": 5, "title": "Paradise found!", "comment": "Kerala backwaters lived up to expectation. Houseboats are a must-do." },
+  { "id": 4, "stateId": 19, "author": "Neha Gupta", "rating": 4.8, "title": "Royal experience", "comment": "Rajasthan's desert camps and palaces are enchanting. Recommend to all!" },
+  { "id": 5, "stateId": 18, "author": "Vikram Reddy", "rating": 4.7, "title": "Beach bliss", "comment": "Goa's beaches and resorts are perfect for relaxation and fun." },
+  { "id": 6, "stateId": 13, "author": "Anjali Sharma", "rating": 4.6, "title": "Historical marvel", "comment": "Delhi's monuments and culture are fascinating. Great guide experience!" }
+]

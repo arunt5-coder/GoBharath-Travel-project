@@ -1,0 +1,508 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>GoTravel Admin Dashboard</title>
+    <style>
+        :root {
+            --primary: #2a8de5;
+            --background: #f4f8fb;
+            --card: #ffffff;
+            --text: #333;
+        }
+
+        * { box-sizing: border-box; }
+        body {
+            margin: 0;
+            font-family: 'Segoe UI', Roboto, Arial, sans-serif;
+            background: var(--background);
+            color: var(--text);
+        }
+
+        .topbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            background: linear-gradient(128deg, #105abf, #2a8de5);
+            color: white;
+            padding: 14px 20px;
+            position: sticky;
+            top: 0;
+            z-index: 50;
+            box-shadow: 0 3px 8px rgba(0,0,0,0.15);
+        }
+
+        .topbar h1 { margin: 0; font-size: 1.4rem; }
+        .topbar button {
+            border: 1px solid white;
+            background: rgba(255,255,255,0.2);
+            color: white;
+            padding: 8px 14px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        #admin-auth {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: linear-gradient(145deg, #e3f0ff, #d5e7fc);
+        }
+
+        #admin-auth .panel {
+            width: 360px;
+            background: white;
+            border-radius: 14px;
+            box-shadow: 0 12px 30px rgba(0,0,0,0.18);
+            padding: 25px;
+            text-align: center;
+        }
+
+        #admin-auth input {
+            width: 100%;
+            margin-bottom: 12px;
+            padding: 10px 12px;
+            border: 1px solid #ccd8e7;
+            border-radius: 8px;
+            font-size: 1rem;
+        }
+
+        #admin-auth .btn {
+            width: 100%;
+            padding: 10px 12px;
+            border: none;
+            border-radius: 8px;
+            background: var(--primary);
+            color: white;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        #admin-root {
+            display: none;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 20px auto;
+            padding: 0 20px 30px;
+        }
+
+        .cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 14px;
+            margin-bottom: 20px;
+        }
+
+        .card {
+            background: var(--card);
+            border-radius: 12px;
+            border: 1px solid #dfe8f2;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.05);
+            padding: 14px;
+        }
+
+        .card h3 {
+            margin: 0 0 8px;
+            font-size: 1rem;
+            text-transform: uppercase;
+            color: #667f9e;
+        }
+
+        .card .amount {
+            font-size: 1.9rem;
+            font-weight: 900;
+            color: #1f3b6f;
+        }
+
+        .tabs { display: flex; gap: 10px; margin-bottom: 15px; }
+
+        .tab-button {
+            padding: 10px 16px;
+            border-radius: 8px;
+            border: 1px solid #c7d7ea;
+            background: white;
+            cursor: pointer;
+            font-weight: 600;
+        }
+
+        .tab-button.active { background: var(--primary); color: white; border-color: var(--primary); }
+
+        .section { display: none; }
+        .section.active { display: block; }
+
+        .admin-table {
+            width: 100%;
+            border-collapse: collapse;
+            background: white;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 2px 12px rgba(0,0,0,0.08);
+        }
+
+        .admin-table th,
+        .admin-table td {
+            padding: 10px 12px;
+            border-bottom: 1px solid #f4f7fb;
+            font-size: 0.92rem;
+            text-align: left;
+        }
+
+        .admin-table th {
+            background: #f2f8ff;
+            color: #3d597a;
+        }
+
+        .admin-table tr:hover { background: #f5f8ff; }
+
+        .status-pending { color: #e67e22; font-weight: bold; }
+        .status-confirmed { color: #27ae60; font-weight: bold; }
+        .status-rejected { color: #c0392b; font-weight: bold; }
+        .status-refunded { color: #2980b9; font-weight: bold; }
+
+        .badge { border-radius: 7px; font-size: 0.82rem; padding: 4px 8px; }
+
+        .button-small {
+            border: 1px solid #c3d5eb;
+            border-radius: 6px;
+            padding: 6px 10px;
+            font-size: 0.8rem;
+            cursor: pointer;
+            background: #f7fafc;
+            margin-right: 4px;
+        }
+
+        .button-small.confirm { background: #2ecc71; color: white; border: none; }
+        .button-small.reject { background: #e74c3c; color: white; border: none; }
+
+        .activity-log {
+            background: white;
+            border: 1px solid #e0e9f4;
+            border-radius: 10px;
+            padding: 12px;
+            max-height: 320px;
+            overflow-y: auto;
+            margin-top: 10px;
+        }
+
+        .activity-log-item { margin-bottom: 10px; }
+
+        .back-link { text-decoration: none; color: var(--primary); font-weight: bold; }
+
+        @media (max-width: 900px) {
+            .cards { grid-template-columns: 1fr; }
+            .tabs { flex-wrap: wrap; }
+            .topbar { flex-wrap: wrap; }
+        }
+    </style>
+</head>
+<body>
+    <div id="admin-auth">
+        <div class="panel">
+            <h2>GoTravel Admin Login</h2>
+            <p style="color:#6f7c95; margin-bottom:18px;">Enter credentials to manage bookings and user actions.</p>
+            <input type="text" id="admin-user" placeholder="Admin Username" />
+            <input type="password" id="admin-pass" placeholder="Admin Password" />
+            <button class="btn" onclick="adminLogin()">Login</button>
+            <p style="margin-top:14px;">Go to <a class="back-link" href="index.html">User Dashboard</a></p>
+        </div>
+    </div>
+
+    <div id="admin-root" style="display:none;">
+        <div class="topbar">
+            <h1>GoTravel Admin</h1>
+            <div>
+                <span id="admin-username">Admin</span>
+                <button onclick="adminLogout()">Logout</button>
+            </div>
+        </div>
+
+        <div class="container">
+            <div class="cards">
+                <div class="card"><h3>Users</h3><div class="amount" id="admin-user-count">0</div></div>
+                <div class="card"><h3>Pending Bookings</h3><div class="amount" id="admin-pending-count">0</div></div>
+                <div class="card"><h3>Confirmed Bookings</h3><div class="amount" id="admin-confirmed-count">0</div></div>
+                <div class="card"><h3>Revenue</h3><div class="amount" id="admin-total-revenue">₹0</div></div>
+                <div class="card"><h3>Withdrawn</h3><div class="amount" id="admin-withdrawn-amount">₹0</div></div>
+                <div class="card"><h3>Available Balance</h3><div class="amount" id="admin-available-amount">₹0</div></div>
+            </div>
+
+            <div class="admin-withdraw-section" style="margin-bottom: 20px;">
+                <h3 style="margin-bottom: 8px; color: #2a8de5;">Withdraw Funds</h3>
+                <div style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap;">
+                    <input id="withdraw-amount-input" type="number" min="1" placeholder="Amount to withdraw (₹)" style="padding: 9px 10px; border:1px solid #c7d7ea; border-radius:8px; width:220px;" />
+                    <button class="btn" onclick="adminWithdraw()" style="min-width:140px;">Withdraw</button>
+                    <span id="withdraw-message" style="font-size:0.95rem; color:#2a8de5;"></span>
+                </div>
+            </div>
+            <div class="tabs">
+                <button class="tab-button active" onclick="selectTab('pending')">Pending Approvals</button>
+                <button class="tab-button" onclick="selectTab('bookings')">All Bookings</button>
+                <button class="tab-button" onclick="selectTab('activities')">User Activities</button>
+            </div>
+
+            <div id="tab-pending" class="section active">
+                <div class="card">
+                    <h3>Pending Booking Requests</h3>
+                    <table class="admin-table">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>User</th>
+                                <th>Destination</th>
+                                <th>Check-in</th>
+                                <th>Check-out</th>
+                                <th>Qty</th>
+                                <th>Amount</th>
+                                <th>Status</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="pending-bookings"></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div id="tab-bookings" class="section">
+                <div class="card">
+                    <h3>All Bookings</h3>
+                    <table class="admin-table">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>User</th>
+                                <th>Destination</th>
+                                <th>Date</th>
+                                <th>Amount</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody id="all-bookings"></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div id="tab-activities" class="section">
+                <div class="card">
+                    <h3>Recent User Operations</h3>
+                    <div class="activity-log" id="activity-list"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const ADMIN_USERS = { admin: 'admin123', administrator: 'admin@123' };
+
+        function adminLogin() {
+            const username = document.getElementById('admin-user').value.trim();
+            const password = document.getElementById('admin-pass').value.trim();
+            if (ADMIN_USERS[username] && ADMIN_USERS[username] === password) {
+                localStorage.setItem('gotravel-admin', username);
+                document.getElementById('admin-auth').style.display = 'none';
+                document.getElementById('admin-root').style.display = 'block';
+                document.getElementById('admin-username').innerText = username;
+                loadAdminDashboard();
+            } else {
+                alert('Invalid admin credentials. Use admin/admin123 or administrator/admin@123');
+            }
+        }
+
+        function adminLogout() {
+            localStorage.removeItem('gotravel-admin');
+            window.location.reload();
+        }
+
+        function selectTab(tab) {
+            document.querySelectorAll('.tab-button').forEach(btn => btn.classList.remove('active'));
+            document.querySelectorAll('.section').forEach(sec => sec.classList.remove('active'));
+            document.querySelector(`[onclick="selectTab('${tab}')"]`).classList.add('active');
+            document.getElementById('tab-' + tab).classList.add('active');
+            if (tab === 'pending') loadPendingBookings();
+            if (tab === 'bookings') loadAllBookings();
+            if (tab === 'activities') loadActivityLog();
+        }
+
+        function loadAdminDashboard() {
+            const bookings = JSON.parse(localStorage.getItem('gotravel-bookings') || '[]');
+            const users = JSON.parse(localStorage.getItem('gotravel-users') || '[]');
+
+            const pending = bookings.filter(b => b.status === 'Pending' || b.status === 'Refund Requested');
+            const confirmed = bookings.filter(b => b.status === 'Confirmed');
+            const refunded = bookings.filter(b => b.status === 'Refunded');
+            const totalRevenue = confirmed.reduce((acc, b) => acc + (b.totalPrice || 0), 0);
+
+            const withdrawn = Number(localStorage.getItem('gotravel-admin-withdrawn') || 0);
+            const available = Math.max(0, totalRevenue - withdrawn);
+
+            document.getElementById('admin-user-count').innerText = users.length;
+            document.getElementById('admin-pending-count').innerText = pending.length;
+            document.getElementById('admin-confirmed-count').innerText = confirmed.length;
+            document.getElementById('admin-total-revenue').innerText = '₹' + totalRevenue.toLocaleString();
+            document.getElementById('admin-withdrawn-amount').innerText = '₹' + withdrawn.toLocaleString();
+            document.getElementById('admin-available-amount').innerText = '₹' + available.toLocaleString();
+
+            loadPendingBookings();
+            loadAllBookings();
+            loadActivityLog();
+        }
+
+        function loadPendingBookings() {
+            const bookings = JSON.parse(localStorage.getItem('gotravel-bookings') || '[]');
+            const table = document.getElementById('pending-bookings');
+            table.innerHTML = '';
+            const pending = bookings.filter(b => b.status === 'Pending' || b.status === 'Refund Requested');
+            if (!pending.length) {
+                table.innerHTML = '<tr><td colspan="9" style="color:#777; text-align:center;">No pending bookings</td></tr>';
+                return;
+            }
+            pending.forEach(b => {
+                const statusClass = b.status === 'Confirmed' ? 'status-confirmed' : b.status === 'Rejected' ? 'status-rejected' : 'status-pending';
+                let actionButtons = '';
+
+                if (b.status === 'Pending') {
+                    actionButtons = `
+                        <button class="button-small confirm" onclick="changeBookingStatus(${b.id}, 'Confirmed')">Approve</button>
+                        <button class="button-small reject" onclick="changeBookingStatus(${b.id}, 'Rejected')">Reject</button>
+                    `;
+                } else if (b.status === 'Refund Requested') {
+                    actionButtons = `
+                        <button class="button-small confirm" onclick="changeBookingStatus(${b.id}, 'Refunded')">Approve Refund</button>
+                        <button class="button-small reject" onclick="changeBookingStatus(${b.id}, 'Refund Rejected')">Reject Refund</button>
+                    `;
+                }
+
+                table.innerHTML += `
+                    <tr>
+                        <td>${b.id}</td>
+                        <td>${b.user || 'N/A'}</td>
+                        <td>${b.state || 'N/A'}</td>
+                        <td>${b.checkIn || 'N/A'}</td>
+                        <td>${b.checkOut || 'N/A'}</td>
+                        <td>${b.guests}/${b.rooms}</td>
+                        <td>₹${b.totalPrice}</td>
+                        <td><span class="${statusClass}">${b.status}</span></td>
+                        <td>${actionButtons}</td>
+                    </tr>
+                `;
+            });
+        }
+
+        function loadAllBookings() {
+            const bookings = JSON.parse(localStorage.getItem('gotravel-bookings') || '[]');
+            const table = document.getElementById('all-bookings');
+            table.innerHTML = '';
+            if (!bookings.length) {
+                table.innerHTML = '<tr><td colspan="6" style="color:#777; text-align:center;">No bookings yet</td></tr>';
+                return;
+            }
+            bookings.slice().reverse().forEach(b => {
+                const statusClass = b.status === 'Confirmed' ? 'status-confirmed' : b.status === 'Rejected' ? 'status-rejected' : b.status === 'Refunded' ? 'status-refunded' : 'status-pending';
+                table.innerHTML += `
+                    <tr>
+                        <td>${b.id}</td>
+                        <td>${b.user || 'N/A'}</td>
+                        <td>${b.state || 'N/A'}</td>
+                        <td>${new Date(b.date || Date.now()).toLocaleString()}</td>
+                        <td>₹${b.totalPrice}</td>
+                        <td><span class="${statusClass}">${b.status}</span></td>
+                    </tr>
+                `;
+            });
+        }
+
+        function loadActivityLog() {
+            const items = JSON.parse(localStorage.getItem('gotravel-activity-log') || '[]');
+            const container = document.getElementById('activity-list');
+            container.innerHTML = '';
+            if (!items.length) {
+                container.innerHTML = '<p style="color:#777;">No user operations recorded yet.</p>';
+                return;
+            }
+            items.slice().reverse().forEach(item => {
+                const row = document.createElement('div');
+                row.className = 'activity-log-item';
+                row.innerHTML = ` <strong>[${new Date(item.date).toLocaleString()}]</strong> ${item.user || 'Guest'} - ${item.action} <em>(${item.details})</em>`;
+                container.appendChild(row);
+            });
+        }
+
+        function changeBookingStatus(id, status) {
+            const bookings = JSON.parse(localStorage.getItem('gotravel-bookings') || '[]');
+            const booking = bookings.find(b => b.id === id);
+            if (!booking) return;
+
+            if (status === 'Confirmed') {
+                booking.status = 'Confirmed';
+                booking.refundStatus = 'Not requested';
+            } else if (status === 'Rejected') {
+                booking.status = 'Rejected';
+                booking.refundStatus = 'Not requested';
+            } else if (status === 'Refunded') {
+                booking.status = 'Refunded';
+                booking.refundStatus = 'Refund completed';
+            } else if (status === 'Refund Rejected') {
+                booking.status = 'Confirmed';
+                booking.refundStatus = 'Refund denied';
+            }
+
+            booking.approvedBy = localStorage.getItem('gotravel-admin');
+            booking.approvedAt = new Date().toISOString();
+            localStorage.setItem('gotravel-bookings', JSON.stringify(bookings));
+
+            logActivity('Admin '+status.toLowerCase().replace(/ /g, '_'), `Booking #${id} ${status.toLowerCase()} by admin`);
+            loadAdminDashboard();
+        }
+
+        function adminWithdraw() {
+            const amountInput = document.getElementById('withdraw-amount-input');
+            const message = document.getElementById('withdraw-message');
+            const amount = Number(amountInput.value);
+            if (!amount || amount <= 0) {
+                message.innerText = 'Enter a valid withdrawal amount.';
+                message.style.color = '#e74c3c';
+                return;
+            }
+
+            const totalRevenue = parseFloat(document.getElementById('admin-total-revenue').innerText.replace(/[₹,]/g, '')) || 0;
+            const withdrawn = Number(localStorage.getItem('gotravel-admin-withdrawn') || 0);
+            const available = totalRevenue - withdrawn;
+
+            if (amount > available) {
+                message.innerText = `Amount exceeds available balance (₹${available.toLocaleString()}).`;
+                message.style.color = '#e74c3c';
+                return;
+            }
+
+            const newWithdrawn = withdrawn + amount;
+            localStorage.setItem('gotravel-admin-withdrawn', newWithdrawn);
+            message.innerText = `₹${amount.toLocaleString()} withdrawn successfully.`;
+            message.style.color = '#2ecc71';
+            amountInput.value = '';
+
+            logActivity('Admin withdraw', `Withdrawn ₹${amount.toLocaleString()}`);
+            loadAdminDashboard();
+        }
+
+        function logActivity(action, details) {
+            const user = localStorage.getItem('gotravel-user') || 'Anonymous';
+            const log = JSON.parse(localStorage.getItem('gotravel-activity-log') || '[]');
+            log.push({ date: new Date().toISOString(), user, action, details });
+            localStorage.setItem('gotravel-activity-log', JSON.stringify(log));
+        }
+
+        // Auto-login if admin session exists
+        if (localStorage.getItem('gotravel-admin')) {
+            document.getElementById('admin-auth').style.display = 'none';
+            document.getElementById('admin-root').style.display = 'block';
+            document.getElementById('admin-username').innerText = localStorage.getItem('gotravel-admin');
+            loadAdminDashboard();
+        }
+    </script>
+</body>
+</html>
